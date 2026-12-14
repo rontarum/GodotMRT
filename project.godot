@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Новый игровой проект"
+config/name="Godot MRT"
 run/main_scene="uid://cafo11jblajgm"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
@@ -24,6 +24,16 @@ window/vsync/vsync_mode=0
 [dotnet]
 
 project/assembly_name="Новый игровой проект"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/no_middle_paste/plugin.cfg")
+
+[file_customization]
+
+folder_colors={
+"res://addons/": "yellow"
+}
 
 [physics]
 

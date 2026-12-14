@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="BufferData" format=3 uid="uid://c02p5pxuaqbh1"]
+
+[ext_resource type="Script" uid="uid://8whkpdinnfst" path="res://buffer_data.gd" id="1_tocbi"]
+
+[resource]
+script = ExtResource("1_tocbi")
+format = 125
+metadata/_custom_type_script = "uid://8whkpdinnfst"

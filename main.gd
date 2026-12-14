@@ -8,13 +8,10 @@ const TEXTURE_SIZE := Vector2i(128, 128)
 
 var pipeline: RID
 var shader: RID
-var framebuffer: RID
 
-var color_texture: RID
-var normal_texture: RID
+var gbuffer := GBuffer.new()
 
 var rd := RenderingServer.get_rendering_device()
-
 
 @onready var color_rect: TextureRect = %ColorBuffer
 @onready var normal_rect: TextureRect = %NormalBuffer
@@ -35,48 +32,26 @@ func _exit_tree() -> void:
 	normal_rect.texture = null
 	
 	_free_rid(pipeline)
-	_free_rid(framebuffer)
-	_free_rid(color_texture)
-	_free_rid(normal_texture)
-	_free_rid(shader)
-	
 	pipeline = RID()
-	framebuffer = RID()
-	color_texture = RID()
-	normal_texture = RID()
+	
+	gbuffer.free_rid()
+	
+	_free_rid(shader)
 	shader = RID()
 
 func _create_resources() -> void:
 	var spirv := SHADER_FILE.get_spirv()
 	shader = rd.shader_create_from_spirv(spirv)
 	
-	var color_fmt := RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM
-	var color_usage := RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_COLOR_ATTACHMENT_BIT
-	color_texture = _create_texture(color_fmt, color_usage)
-	
-	var normal_fmt := RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM
-	var normal_usage := RenderingDevice.TEXTURE_USAGE_SAMPLING_BIT | RenderingDevice.TEXTURE_USAGE_COLOR_ATTACHMENT_BIT
-	normal_texture = _create_texture(normal_fmt, normal_usage)
-	
-	framebuffer = rd.framebuffer_create([color_texture, normal_texture])
+	gbuffer.create(TEXTURE_SIZE)
 	
 	var color_rd := color_rect.texture as Texture2DRD
-	color_rd.texture_rd_rid = color_texture
+	color_rd.texture_rd_rid = gbuffer.get_texture(&"color")
 	
 	var normal_rd := normal_rect.texture as Texture2DRD
-	normal_rd.texture_rd_rid = normal_texture
+	normal_rd.texture_rd_rid = gbuffer.get_texture(&"normal")
 	
 	_create_pipeline()
-
-func _create_texture(format: RenderingDevice.DataFormat, usage: int) -> RID:
-	var view := RDTextureView.new()
-	var fmt := RDTextureFormat.new()
-	fmt.width = TEXTURE_SIZE.x
-	fmt.height = TEXTURE_SIZE.y
-	fmt.format = format
-	fmt.usage_bits = usage
-	
-	return rd.texture_create(fmt, view)
 
 func _create_pipeline() -> void:
 	var rasterization_state := RDPipelineRasterizationState.new()
@@ -85,11 +60,11 @@ func _create_pipeline() -> void:
 	var stencil_state := RDPipelineDepthStencilState.new()
 	
 	var color_blend_state := RDPipelineColorBlendState.new()
-	color_blend_state.attachments.append(RDPipelineColorBlendStateAttachment.new())
-	color_blend_state.attachments.append(RDPipelineColorBlendStateAttachment.new())
-	
+	for i: int in gbuffer.ATTACHMENT_COUNT:
+		color_blend_state.attachments.append(RDPipelineColorBlendStateAttachment.new())
+		
 	pipeline = rd.render_pipeline_create(
-		shader, rd.framebuffer_get_format(framebuffer),
+		shader, gbuffer.get_framebuffer_format(),
 		RenderingDevice.INVALID_FORMAT_ID,
 		RenderingDevice.RENDER_PRIMITIVE_TRIANGLE_STRIPS,
 		rasterization_state, multisample_state, stencil_state, color_blend_state
@@ -97,16 +72,14 @@ func _create_pipeline() -> void:
 	assert(rd.render_pipeline_is_valid(pipeline))
 
 func _draw_list() -> void:
-	var list: int = rd.draw_list_begin(framebuffer, RenderingDevice.DRAW_CLEAR_COLOR_ALL, 
-	PackedColorArray([Color(0.0, 0.0, 0.0, 0.0), Color(0.5, 0.5, 1.0, 1.0)]))
+	var list: int = rd.draw_list_begin(gbuffer.framebuffer, RenderingDevice.DRAW_CLEAR_COLOR_ALL, gbuffer.get_clear_colors())
 	rd.draw_list_bind_render_pipeline(list, pipeline)
 	
 	var data: PackedByteArray = PackedFloat32Array([
-		rect.position.x, rect.position.y,
-		rect.size.x, rect.size.y,
-		TEXTURE_SIZE.x, TEXTURE_SIZE.y,
-		0.0, 0.0,
-		color.r, color.g, color.b, color.a
+		rect.position.x, rect.position.y, rect.size.x, rect.size.y,
+		TEXTURE_SIZE.x, TEXTURE_SIZE.y, 0.0, 0.0,
+		color.r, color.g, color.b, color.a,
+		0.0, 0.0, 0.0, 0.0
 	]).to_byte_array()
 	rd.draw_list_set_push_constant(list, data, data.size())
 	rd.draw_list_draw(list, false, 1, 4)

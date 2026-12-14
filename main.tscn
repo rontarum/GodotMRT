@@ -6,7 +6,7 @@
 
 [sub_resource type="Texture2DRD" id="Texture2DRD_h2yge"]
 
-[node name="Node2D" type="Node2D" unique_id=1698947601]
+[node name="Main" type="Node2D" unique_id=1698947601]
 script = ExtResource("1_ig7tw")
 color = Color(0.08369998, 0.93, 0.7889499, 1)
 
