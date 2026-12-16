@@ -1,90 +1,62 @@
 extends Node2D
 
-const SHADER_FILE: RDShaderFile = preload("uid://bb1kynxbmcy4m")
-const TEXTURE_SIZE := Vector2i(128, 128)
+const BITER_TEXTURE: Texture2D = preload("uid://cmb4qmsdjdp0s")
 
-@export var rect: Rect2i = Rect2i(0, 0, 128, 128)
-@export var color: Color
+@export var rect1: Rect2i = Rect2i(0, 0, 128, 128)
+@export var color1: Color = Color.WHITE
+@export var depth1: float = 0.0
 
-var pipeline: RID
-var shader: RID
+@export var rect2: Rect2i = Rect2i(0, 0, 128, 128)
+@export var color2: Color = Color.WHITE
+@export var depth2: float = 0.5
 
-var gbuffer := GBuffer.new()
+var texture_rd: Texture2DRD
+var quads: Array[QuadData] = []
 
-var rd := RenderingServer.get_rendering_device()
+var renderer := Renderer.new()
 
-@onready var color_rect: TextureRect = %ColorBuffer
-@onready var normal_rect: TextureRect = %NormalBuffer
+var test_res: bool = false
+
+@onready var preview: TextureRect = %Preview
+@onready var camera: Camera2D = %Camera2D
 
 func _ready() -> void:
-	RenderingServer.call_on_render_thread(_create_resources)
+	texture_rd = preview.texture
+	quads.append(QuadData.new(1, rect1, depth1))
+	quads.append(QuadData.new(2, rect2, depth2))
+	RenderingServer.call_on_render_thread(renderer.create.bind(texture_rd))
 
 func _process(_delta: float) -> void:
-	RenderingServer.call_on_render_thread(_draw_list)
+	quads[0].update(rect1, depth1)
+	quads[1].update(rect2, depth2)
+	RenderingServer.call_on_render_thread(renderer.render.bind(quads))
 
 func _exit_tree() -> void:
-	var color_rd := color_rect.texture as Texture2DRD
-	color_rd.texture_rd_rid = RID()
-	color_rect.texture = null
+	RenderingServer.call_on_render_thread(renderer.free_rid)
 	
-	var normal_rd := normal_rect.texture as Texture2DRD
-	normal_rd.texture_rd_rid = RID()
-	normal_rect.texture = null
-	
-	_free_rid(pipeline)
-	pipeline = RID()
-	
-	gbuffer.free_rid()
-	
-	_free_rid(shader)
-	shader = RID()
+func _setup() -> void:
+	renderer.create(texture_rd)
 
-func _create_resources() -> void:
-	var spirv := SHADER_FILE.get_spirv()
-	shader = rd.shader_create_from_spirv(spirv)
-	
-	gbuffer.create(TEXTURE_SIZE)
-	
-	var color_rd := color_rect.texture as Texture2DRD
-	color_rd.texture_rd_rid = gbuffer.get_texture(&"color")
-	
-	var normal_rd := normal_rect.texture as Texture2DRD
-	normal_rd.texture_rd_rid = gbuffer.get_texture(&"normal")
-	
-	_create_pipeline()
-
-func _create_pipeline() -> void:
-	var rasterization_state := RDPipelineRasterizationState.new()
-	rasterization_state.cull_mode = RenderingDevice.POLYGON_CULL_DISABLED
-	var multisample_state := RDPipelineMultisampleState.new()
-	var stencil_state := RDPipelineDepthStencilState.new()
-	
-	var color_blend_state := RDPipelineColorBlendState.new()
-	for i: int in gbuffer.ATTACHMENT_COUNT:
-		color_blend_state.attachments.append(RDPipelineColorBlendStateAttachment.new())
-		
-	pipeline = rd.render_pipeline_create(
-		shader, gbuffer.get_framebuffer_format(),
-		RenderingDevice.INVALID_FORMAT_ID,
-		RenderingDevice.RENDER_PRIMITIVE_TRIANGLE_STRIPS,
-		rasterization_state, multisample_state, stencil_state, color_blend_state
-	)
-	assert(rd.render_pipeline_is_valid(pipeline))
-
-func _draw_list() -> void:
-	var list: int = rd.draw_list_begin(gbuffer.framebuffer, RenderingDevice.DRAW_CLEAR_COLOR_ALL, gbuffer.get_clear_colors())
-	rd.draw_list_bind_render_pipeline(list, pipeline)
-	
-	var data: PackedByteArray = PackedFloat32Array([
-		rect.position.x, rect.position.y, rect.size.x, rect.size.y,
-		TEXTURE_SIZE.x, TEXTURE_SIZE.y, 0.0, 0.0,
-		color.r, color.g, color.b, color.a,
-		0.0, 0.0, 0.0, 0.0
-	]).to_byte_array()
-	rd.draw_list_set_push_constant(list, data, data.size())
-	rd.draw_list_draw(list, false, 1, 4)
-	rd.draw_list_end()
-
-
-func _free_rid(rid: RID) -> void:
-	RenderingServer.call_on_render_thread(rd.free_rid.bind(rid))
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.is_pressed():
+		var type := -1
+		match event.keycode:
+			KEY_1:
+				type = GBuffer.Type.COLOR
+			KEY_2:
+				type = GBuffer.Type.NORMAL
+			KEY_3:
+				type = GBuffer.Type.EMISSION
+			KEY_4:
+				type = GBuffer.Type.OBJECT_ID
+			KEY_5:
+				type = GBuffer.Type.DEPTH
+			KEY_6:
+				test_res = !test_res
+				var res: Vector2i = renderer.TEST_RESOLUTION if test_res else renderer.RESOLUTION
+				RenderingServer.call_on_render_thread(renderer.resize.bind(res))
+			KEY_ESCAPE:
+				get_tree().quit()
+			
+		if type != -1:
+			RenderingServer.call_on_render_thread(renderer.set_view_mode.bind(type as GBuffer.Type))

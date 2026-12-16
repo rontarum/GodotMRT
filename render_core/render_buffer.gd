@@ -14,7 +14,7 @@ func _init(_name: String, _format: RenderingDevice.DataFormat, _usage_bits: int)
 	format = _format
 	usage_bits = _usage_bits
 
-func create(_size: Vector2i) -> void:
+func create(_size: Vector2i, _data: Array[PackedByteArray] = []) -> void:
 	free_rid()
 	
 	size = _size
@@ -25,7 +25,7 @@ func create(_size: Vector2i) -> void:
 	f.height = size.y
 	f.format = format
 	f.usage_bits = usage_bits
-	rid = _rd.texture_create(f, v)
+	rid = _rd.texture_create(f, v, _data)
 	_rd.set_resource_name(rid, name)
 
 func free_rid() -> void:

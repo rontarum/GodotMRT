@@ -6,11 +6,13 @@ layout(push_constant, std430) uniform DrawParameters {
     vec4 target_size_pixels;
     vec4 fill_color;
     vec4 emission_color;
+    vec4 uv_rect;
 } draw_parameters;
 
 layout(location = 0) out vec4 vertex_color;
 layout(location = 1) out vec4 vertex_emission;
 layout(location = 2) flat out uint vertex_object_id;
+layout(location = 3) out vec2 vertex_uv;
 
 const vec2 CORNERS[4] = vec2[4](
     vec2(0.0, 0.0),
@@ -30,10 +32,14 @@ void main() {
     vec2 normalized_position = pixel_position / target_size;
     vec2 clip_position = normalized_position * 2.0 - 1.0;
 
-    gl_Position = vec4(clip_position, 0.0, 1.0);
+    float depth = draw_parameters.target_size_pixels.z;
+    gl_Position = vec4(clip_position, depth, 1.0);
+    
     vertex_color = draw_parameters.fill_color;
     vertex_emission = draw_parameters.emission_color;
     vertex_object_id = uint(draw_parameters.target_size_pixels.w);
+
+    vertex_uv = draw_parameters.uv_rect.xy + corner * draw_parameters.uv_rect.zw;
 
 }
 
@@ -41,9 +47,12 @@ void main() {
 #[fragment]
 #version 450
 
+layout(set = 0, binding = 0) uniform sampler2D albedo_map;
+
 layout(location = 0) in vec4 vertex_color;
 layout(location = 1) in vec4 vertex_emission;
 layout(location = 2) flat in uint vertex_object_id;
+layout(location = 3) in vec2 vertex_uv;
 
 layout(location = 0) out vec4 out_color;
 layout(location = 1) out vec4 out_normal;
@@ -51,7 +60,12 @@ layout(location = 2) out vec4 out_emission;
 layout(location = 3) out uint out_object_id;
 
 void main() {
-    out_color = vertex_color;
+    vec4 albedo = texture(albedo_map, vertex_uv);
+    if (albedo.a < 0.5) {
+        discard;
+    }
+
+    out_color = albedo * vertex_color;
 
     vec3 surface_normal = vec3(0.0, 0.0, 1.0);
     out_normal = vec4(surface_normal * 0.5 + 0.5, 1.0);
