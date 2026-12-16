@@ -22,10 +22,10 @@ func update(_rect: Rect2, _depth: float) -> void:
 	rect = _rect
 	depth = _depth
 
-func to_push_constant(texture_size: Vector2) -> PackedByteArray:
+func to_push_constant(resolution: Vector2) -> PackedByteArray:
 	var data := PackedFloat32Array([
 		rect.position.x, rect.position.y, rect.size.x, rect.size.y,
-		texture_size.x, texture_size.y, depth, float(object_id),
+		resolution.x, resolution.y, depth, float(object_id),
 		color.r, color.g, color.b, color.a,
 		emission.r, emission.g, emission.b, 0.0,
 		0.0, 0.0, 1.0, 1.0

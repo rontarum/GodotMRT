@@ -6,6 +6,7 @@ const TEST_RESOLUTION: Vector2i = Vector2i(270, 140)
 var output_texture: Texture2DRD
 
 var gbuffer := GBuffer.new()
+var frame_data := FrameData.new()
 var geometry_pass := GeometryPass.new()
 var viewer := BufferViewer.new()
 
@@ -13,7 +14,8 @@ var rd := RenderingServer.get_rendering_device()
 
 func create(output: Texture2DRD) -> void:
 	gbuffer.create(RESOLUTION)
-	geometry_pass.create(gbuffer)
+	frame_data.create()
+	geometry_pass.create(gbuffer, frame_data)
 	viewer.create(gbuffer)
 	
 	output_texture = output
@@ -25,7 +27,8 @@ func resize(size: Vector2i) -> void:
 	viewer.rebind(gbuffer)
 	output_texture.texture_rd_rid = viewer.output.rid
 
-func render(quads: Array[QuadData]) -> void:
+func render(quads: Array[QuadData], camera_top_left: Vector2i) -> void:
+	frame_data.update(camera_top_left, RESOLUTION)
 	geometry_pass.draw(gbuffer, quads)
 	viewer.draw()
 
@@ -37,4 +40,5 @@ func free_rid() -> void:
 	
 	viewer.free_rid()
 	geometry_pass.free_rid()
+	frame_data.free_rid()
 	gbuffer.free_rid()

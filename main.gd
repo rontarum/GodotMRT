@@ -24,12 +24,19 @@ func _ready() -> void:
 	texture_rd = preview.texture
 	quads.append(QuadData.new(1, rect1, depth1))
 	quads.append(QuadData.new(2, rect2, depth2))
+	quads.append(QuadData.new(3, rect2, depth2))
+	for i: int in range(4, 10000):
+		quads.append(QuadData.new(i, Rect2i(randi_range(0, 1600), randi_range(0, 800), 128, 128), depth2))
 	RenderingServer.call_on_render_thread(renderer.create.bind(texture_rd))
 
 func _process(_delta: float) -> void:
 	quads[0].update(rect1, depth1)
 	quads[1].update(rect2, depth2)
-	RenderingServer.call_on_render_thread(renderer.render.bind(quads))
+	
+	var camera_center: Vector2 = camera.get_screen_center_position()
+	var camera_top_left: Vector2i = (camera_center - Vector2(Renderer.RESOLUTION) * 0.5).round()
+	
+	RenderingServer.call_on_render_thread(renderer.render.bind(quads, camera_top_left))
 
 func _exit_tree() -> void:
 	RenderingServer.call_on_render_thread(renderer.free_rid)

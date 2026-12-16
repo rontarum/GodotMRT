@@ -5,11 +5,12 @@ const SHADER_FILE: RDShaderFile = preload("uid://bb1kynxbmcy4m")
 var shader: RID
 var sampler: RID
 var uniform_set: RID
+var uniform_buffer_set: RID
 var pipeline: RID
 
 var _rd := RenderingServer.get_rendering_device()
 
-func create(gbuffer: GBuffer) -> void:
+func create(gbuffer: GBuffer, frame_data: FrameData) -> void:
 	free_rid()
 	
 	var spirv := SHADER_FILE.get_spirv()
@@ -23,7 +24,7 @@ func create(gbuffer: GBuffer) -> void:
 	state.repeat_w = RenderingDevice.SAMPLER_REPEAT_MODE_CLAMP_TO_EDGE
 	sampler = _rd.sampler_create(state)
 	
-	_create_uniform_set()
+	_create_uniform_set(frame_data)
 	_create_pipeline(gbuffer)
 
 ## Call on render thread from _process()
@@ -32,6 +33,7 @@ func draw(gbuffer: GBuffer, quads: Array[QuadData]) -> void:
 	
 	_rd.draw_list_bind_render_pipeline(draw_list, pipeline)
 	_rd.draw_list_bind_uniform_set(draw_list, uniform_set, 0)
+	_rd.draw_list_bind_uniform_set(draw_list, uniform_buffer_set, 1)
 	
 	for quad: QuadData in quads:
 		draw_quad(draw_list, gbuffer, quad)
@@ -52,6 +54,10 @@ func free_rid() -> void:
 		_rd.free_rid(uniform_set)
 		uniform_set = RID()
 		
+	if _rd.uniform_set_is_valid(uniform_buffer_set):
+		_rd.free_rid(uniform_buffer_set)
+		uniform_buffer_set = RID()
+		
 	if sampler.is_valid():
 		_rd.free_rid(sampler)
 		sampler = RID()
@@ -63,7 +69,7 @@ func free_rid() -> void:
 func is_valid() -> bool:
 	return shader.is_valid() and _rd.render_pipeline_is_valid(pipeline)
 
-func _create_uniform_set() -> void:
+func _create_uniform_set(frame_data: FrameData) -> void:
 	var sprite := SpriteTexture.new()
 	var test_uf := RDUniform.new()
 	test_uf.uniform_type = RenderingDevice.UNIFORM_TYPE_SAMPLER_WITH_TEXTURE
@@ -71,6 +77,12 @@ func _create_uniform_set() -> void:
 	test_uf.add_id(sampler)
 	test_uf.add_id(sprite.buffer.rid)
 	uniform_set = _rd.uniform_set_create([test_uf], shader, 0)
+	
+	var frame_data_uf := RDUniform.new()
+	frame_data_uf.uniform_type = RenderingDevice.UNIFORM_TYPE_UNIFORM_BUFFER
+	frame_data_uf.binding = 0
+	frame_data_uf.add_id(frame_data.buffer)
+	uniform_buffer_set = _rd.uniform_set_create([frame_data_uf], shader, 1)
 
 func _create_pipeline(gbuffer: GBuffer) -> void:
 	var rasterization_state := RDPipelineRasterizationState.new()
