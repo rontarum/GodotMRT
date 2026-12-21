@@ -3,15 +3,12 @@
 
 layout(push_constant, std430) uniform DrawParameters {
     vec4 rect_pixels;
+    vec4 camera_and_resolution;
     vec4 resolution_pixels;
     vec4 fill_color;
     vec4 emission_color;
     vec4 uv_rect;
 } draw_parameters;
-
-layout(set = 1, binding = 0, std140) uniform FrameData {
-    vec4 camera_top_left;
-} frame_data;
 
 layout(location = 0) out vec4 vertex_color;
 layout(location = 1) out vec4 vertex_emission;
@@ -31,9 +28,9 @@ void main() {
     vec2 rect_position = draw_parameters.rect_pixels.xy;
     vec2 rect_size = draw_parameters.rect_pixels.zw;
     
-    vec2 resolution = draw_parameters.resolution_pixels.xy;
+    vec2 camera_position = draw_parameters.camera_and_resolution.xy;
+    vec2 resolution = draw_parameters.camera_and_resolution.zw;
 
-    vec2 camera_position = frame_data.camera_top_left.xy;
     vec2 world_position = rect_position + corner * rect_size;
     vec2 pixel_position = world_position - camera_position;
     vec2 normalized_position = pixel_position / resolution;

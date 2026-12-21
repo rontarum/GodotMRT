@@ -5,7 +5,10 @@ const TEXTURE := preload("res://biter.png")
 var buffer: RenderBuffer
 
 func _init() -> void:
-	buffer = RenderBuffer.new("Biter texture", RenderingDevice.DataFormat.DATA_FORMAT_R8G8B8A8_UNORM, RenderingDevice.TextureUsageBits.TEXTURE_USAGE_SAMPLING_BIT)
+	buffer = RenderBuffer.new()
+	buffer.name = "BiterTexture"
+	buffer.format = RenderBuffer.Format.R8G8B8A8_UNORM
+	buffer.usage_bits = RenderingDevice.TextureUsageBits.TEXTURE_USAGE_SAMPLING_BIT
 	
 	var img: Image = TEXTURE.get_image()
 	

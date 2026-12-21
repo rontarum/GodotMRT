@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="GBuffer" format=3 uid="uid://b8dx5x4rewtae"]
+
+[ext_resource type="Script" uid="uid://b0nv2qpn1nn57" path="res://blocks/render_buffer.gd" id="1_vkqiu"]
+[ext_resource type="Script" uid="uid://bymv2e62qv1bs" path="res://core/gbuffer.gd" id="2_25g48"]
+[ext_resource type="Script" uid="uid://dpxbavbotd6wq" path="res://blocks/blend_state_attachment.gd" id="2_ilpnb"]
+
+[sub_resource type="Resource" id="Resource_1bvp3"]
+script = ExtResource("2_ilpnb")
+metadata/_custom_type_script = "uid://dpxbavbotd6wq"
+
+[sub_resource type="Resource" id="Resource_2shk0"]
+resource_name = "ColorBuffer"
+script = ExtResource("1_vkqiu")
+attachment = SubResource("Resource_1bvp3")
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[sub_resource type="Resource" id="Resource_7mycd"]
+script = ExtResource("2_ilpnb")
+clear_color_type = 1
+metadata/_custom_type_script = "uid://dpxbavbotd6wq"
+
+[sub_resource type="Resource" id="Resource_0xm2m"]
+resource_name = "NormalBuffer"
+script = ExtResource("1_vkqiu")
+name = &"Normal"
+attachment = SubResource("Resource_7mycd")
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[sub_resource type="Resource" id="Resource_5vw27"]
+script = ExtResource("2_ilpnb")
+metadata/_custom_type_script = "uid://dpxbavbotd6wq"
+
+[sub_resource type="Resource" id="Resource_vkqiu"]
+resource_name = "EmissionBuffer"
+script = ExtResource("1_vkqiu")
+name = &"Emission"
+format = 1
+attachment = SubResource("Resource_5vw27")
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[sub_resource type="Resource" id="Resource_lquwl"]
+script = ExtResource("2_ilpnb")
+metadata/_custom_type_script = "uid://dpxbavbotd6wq"
+
+[sub_resource type="Resource" id="Resource_25g48"]
+resource_name = "ObjectIDBuffer"
+script = ExtResource("1_vkqiu")
+name = &"ObjectID"
+format = 2
+attachment = SubResource("Resource_lquwl")
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[sub_resource type="Resource" id="Resource_ilpnb"]
+resource_name = "DepthBuffer"
+script = ExtResource("1_vkqiu")
+name = &"Depth"
+format = 3
+usage_bits = 5
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[resource]
+script = ExtResource("2_25g48")
+list = Dictionary[int, ExtResource("1_vkqiu")]({
+0: SubResource("Resource_2shk0"),
+1: SubResource("Resource_0xm2m"),
+2: SubResource("Resource_vkqiu"),
+3: SubResource("Resource_25g48"),
+4: SubResource("Resource_ilpnb")
+})
+metadata/_custom_type_script = "uid://bymv2e62qv1bs"

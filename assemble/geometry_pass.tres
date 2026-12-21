@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GeometryPass" format=3 uid="uid://b28froc1gl71f"]
+
+[ext_resource type="Script" uid="uid://dx23mqkvt1iqw" path="res://blocks/render_pipeline.gd" id="1_336xb"]
+[ext_resource type="Script" uid="uid://qpu57i2i0adg" path="res://assemble/geometry_pass.gd" id="1_gojmk"]
+[ext_resource type="RDShaderFile" uid="uid://bb1kynxbmcy4m" path="res://shaders/render_shader.glsl" id="3_5x5n7"]
+
+[sub_resource type="Resource" id="Resource_fbafm"]
+script = ExtResource("1_336xb")
+enable_depth_test = true
+enable_depth_write = true
+metadata/_custom_type_script = "uid://dx23mqkvt1iqw"
+
+[resource]
+script = ExtResource("1_gojmk")
+shader_file = ExtResource("3_5x5n7")
+pipeline = SubResource("Resource_fbafm")
+draw_flags = 65791
+metadata/_custom_type_script = "uid://qpu57i2i0adg"

@@ -2,18 +2,10 @@ extends Node2D
 
 const BITER_TEXTURE: Texture2D = preload("uid://cmb4qmsdjdp0s")
 
-@export var rect1: Rect2i = Rect2i(0, 0, 128, 128)
-@export var color1: Color = Color.WHITE
-@export var depth1: float = 0.0
-
-@export var rect2: Rect2i = Rect2i(0, 0, 128, 128)
-@export var color2: Color = Color.WHITE
-@export var depth2: float = 0.5
+@export var renderer: Renderer
 
 var texture_rd: Texture2DRD
 var quads: Array[QuadData] = []
-
-var renderer := Renderer.new()
 
 var test_res: bool = false
 
@@ -22,21 +14,20 @@ var test_res: bool = false
 
 func _ready() -> void:
 	texture_rd = preview.texture
-	quads.append(QuadData.new(1, rect1, depth1))
-	quads.append(QuadData.new(2, rect2, depth2))
-	quads.append(QuadData.new(3, rect2, depth2))
-	for i: int in range(4, 10000):
-		quads.append(QuadData.new(i, Rect2i(randi_range(0, 1600), randi_range(0, 800), 128, 128), depth2))
+	for i: int in range(10):
+		quads.append(QuadData.new(i, Rect2i(randi_range(300, 400), randi_range(100, 200), 128, 128), randf()))
 	RenderingServer.call_on_render_thread(renderer.create.bind(texture_rd))
 
-func _process(_delta: float) -> void:
-	quads[0].update(rect1, depth1)
-	quads[1].update(rect2, depth2)
-	
+func _process(delta: float) -> void:
 	var camera_center: Vector2 = camera.get_screen_center_position()
-	var camera_top_left: Vector2i = (camera_center - Vector2(Renderer.RESOLUTION) * 0.5).round()
+	var camera_top_left: Vector2i = (camera_center - Vector2(renderer.resolution) * 0.5).round()
 	
-	RenderingServer.call_on_render_thread(renderer.render.bind(quads, camera_top_left))
+	for quad: QuadData in quads:
+		quad.update(delta)
+	
+	renderer.update(quads, camera_top_left)
+	
+	RenderingServer.call_on_render_thread(renderer.render)
 
 func _exit_tree() -> void:
 	RenderingServer.call_on_render_thread(renderer.free_rid)

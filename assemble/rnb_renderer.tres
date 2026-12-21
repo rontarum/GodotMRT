@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="Renderer" format=3 uid="uid://c50tprvtl3oys"]
+
+[ext_resource type="Script" uid="uid://c62dt214si1vx" path="res://core/renderer.gd" id="1_avof8"]
+[ext_resource type="Resource" uid="uid://b8dx5x4rewtae" path="res://assemble/rnb_gbuffer.tres" id="1_pxgpb"]
+[ext_resource type="Resource" uid="uid://6p4cg2vra2wh" path="res://assemble/debug_preview_pass.tres" id="2_5vrbj"]
+[ext_resource type="Resource" uid="uid://b28froc1gl71f" path="res://assemble/geometry_pass.tres" id="2_cu45h"]
+
+[resource]
+script = ExtResource("1_avof8")
+gbuffer = ExtResource("1_pxgpb")
+geometry_pass = ExtResource("2_cu45h")
+preview_pass = ExtResource("2_5vrbj")
+metadata/_custom_type_script = "uid://c62dt214si1vx"

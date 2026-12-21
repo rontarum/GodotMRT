@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" uid="uid://bgyj3lkij6ox0" path="res://main.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://1drajacf8wd8" path="res://camera_2d.gd" id="2_0xm2m"]
+[ext_resource type="Resource" uid="uid://c50tprvtl3oys" path="res://assemble/rnb_renderer.tres" id="2_h2yge"]
 
 [sub_resource type="Texture2DRD" id="Texture2DRD_ig7tw"]
 
 [node name="Main" type="Node2D" unique_id=1698947601]
 script = ExtResource("1_ig7tw")
+renderer = ExtResource("2_h2yge")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1184353514]
 
