@@ -15,6 +15,10 @@ run/main_scene="uid://cafo11jblajgm"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
 
+[autoload]
+
+RenderPainter="*uid://c01ni76dxoma3"
+
 [display]
 
 window/size/viewport_width=1920
@@ -39,8 +43,9 @@ enabled=PackedStringArray("res://addons/no_middle_paste/plugin.cfg")
 folder_colors={
 "res://addons/": "yellow",
 "res://assemble/": "teal",
-"res://blocks/": "orange",
+"res://blocks/": "yellow",
 "res://core/": "red",
+"res://icons/": "orange",
 "res://shaders/": "purple",
 "res://test/": "gray"
 }

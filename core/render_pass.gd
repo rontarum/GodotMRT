@@ -23,10 +23,6 @@ func _create() -> void
 @abstract
 func _draw(draw_list: int) -> void
 
-func create(_gbuffer: GBuffer) -> void:
-	gbuffer = _gbuffer
-	_create()
-
 func draw() -> void:
 	var draw_list: int = _rd.draw_list_begin(framebuffer, draw_flags, _draw_get_clear_colors())
 	
@@ -60,7 +56,7 @@ func free_rid() -> void:
 	for ufset: RID in uniform_sets.values():
 		if _rd.uniform_set_is_valid(ufset):
 			_rd.free_rid(ufset)
-	
+		
 	if _rd.framebuffer_is_valid(framebuffer):
 		_rd.free_rid(framebuffer)
 		framebuffer = RID()
@@ -70,6 +66,9 @@ func free_rid() -> void:
 	if shader.is_valid():
 		_rd.free_rid(shader)
 		shader = RID()
+
+func _update_buffers() -> void:
+	pass
 
 func _draw_get_clear_colors() -> PackedColorArray:
 	return PackedColorArray()

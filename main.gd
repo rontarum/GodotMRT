@@ -5,7 +5,6 @@ const BITER_TEXTURE: Texture2D = preload("uid://cmb4qmsdjdp0s")
 @export var renderer: Renderer
 
 var texture_rd: Texture2DRD
-var quads: Array[QuadData] = []
 
 var test_res: bool = false
 
@@ -14,18 +13,15 @@ var test_res: bool = false
 
 func _ready() -> void:
 	texture_rd = preview.texture
-	for i: int in range(10):
-		quads.append(QuadData.new(i, Rect2i(randi_range(300, 400), randi_range(100, 200), 128, 128), randf()))
-	RenderingServer.call_on_render_thread(renderer.create.bind(texture_rd))
+	RenderingServer.call_on_render_thread(renderer.create.bind(texture_rd, RenderPainter.buffer))
+	
+	preview.show()
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	var camera_center: Vector2 = camera.get_screen_center_position()
 	var camera_top_left: Vector2i = (camera_center - Vector2(renderer.resolution) * 0.5).round()
 	
-	for quad: QuadData in quads:
-		quad.update(delta)
-	
-	renderer.update(quads, camera_top_left)
+	renderer.update(RenderPainter.buffer, camera_top_left)
 	
 	RenderingServer.call_on_render_thread(renderer.render)
 
@@ -33,7 +29,7 @@ func _exit_tree() -> void:
 	RenderingServer.call_on_render_thread(renderer.free_rid)
 	
 func _setup() -> void:
-	renderer.create(texture_rd)
+	renderer.create(texture_rd, RenderPainter.buffer)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed():
@@ -51,7 +47,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				type = GBuffer.Type.DEPTH
 			KEY_6:
 				test_res = !test_res
-				var res: Vector2i = renderer.TEST_RESOLUTION if test_res else renderer.RESOLUTION
+				var res: Vector2i = renderer.test_resolution if test_res else renderer.resolution
 				RenderingServer.call_on_render_thread(renderer.resize.bind(res))
 			KEY_ESCAPE:
 				get_tree().quit()

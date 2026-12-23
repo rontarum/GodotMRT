@@ -23,13 +23,20 @@ func update(delta: float) -> void:
 	time += delta
 	depth = (sin(time) + 1.0) * 0.5
 
+#vec4 rect_pixels;
+#vec4 camera_and_resolution;
+#vec4 fill_color;
+#vec4 emission_color;
+#vec4 uv_rect;
+#float depth;
+
 func to_push_constant(camera_position: Vector2, resolution: Vector2) -> PackedByteArray:
 	var data := PackedFloat32Array([
 		rect.position.x, rect.position.y, rect.size.x, rect.size.y,
 		camera_position.x, camera_position.y, resolution.x, resolution.y,
-		0.0, 0.0, depth, float(object_id),
 		color.r, color.g, color.b, color.a,
 		emission.r, emission.g, emission.b, 0.0,
-		0.0, 0.0, 1.0, 1.0
+		0.0, 0.0, 1.0, 1.0,
+		depth
 	])
 	return data.to_byte_array()

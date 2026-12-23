@@ -1,14 +1,25 @@
 #[vertex]
 #version 450
 
+struct SpriteData {
+    vec4 color;
+
+    vec2 axis_x;
+    vec2 axis_y;
+    vec2 origin;
+    
+    float depth;
+    float elevation;
+};
+
 layout(push_constant, std430) uniform DrawParameters {
-    vec4 rect_pixels;
     vec4 camera_and_resolution;
-    vec4 resolution_pixels;
-    vec4 fill_color;
-    vec4 emission_color;
     vec4 uv_rect;
 } draw_parameters;
+
+layout(set = 0, binding = 0, std430) readonly buffer Sprites {
+    SpriteData sprites[];
+};
 
 layout(location = 0) out vec4 vertex_color;
 layout(location = 1) out vec4 vertex_emission;
@@ -25,23 +36,24 @@ const vec2 CORNERS[4] = vec2[4](
 void main() {
     vec2 corner = CORNERS[gl_VertexIndex];
 
-    vec2 rect_position = draw_parameters.rect_pixels.xy;
-    vec2 rect_size = draw_parameters.rect_pixels.zw;
+    SpriteData sprite = sprites[gl_InstanceIndex];
+
+    //vec2 local_position = tex_size * corner;
     
     vec2 camera_position = draw_parameters.camera_and_resolution.xy;
     vec2 resolution = draw_parameters.camera_and_resolution.zw;
 
-    vec2 world_position = rect_position + corner * rect_size;
+    vec2 world_position = sprite.origin + sprite.axis_x * corner.x + sprite.axis_y * corner.y;
     vec2 pixel_position = world_position - camera_position;
     vec2 normalized_position = pixel_position / resolution;
     vec2 clip_position = normalized_position * 2.0 - 1.0;
 
-    float depth = draw_parameters.resolution_pixels.z;
+    float depth = sprite.depth;
     gl_Position = vec4(clip_position, depth, 1.0);
     
-    vertex_color = draw_parameters.fill_color;
-    vertex_emission = draw_parameters.emission_color;
-    vertex_object_id = uint(draw_parameters.resolution_pixels.w);
+    vertex_color = sprite.color;
+    vertex_emission = vec4(1.0);
+    vertex_object_id = uint(gl_InstanceIndex);
 
     vertex_uv = draw_parameters.uv_rect.xy + corner * draw_parameters.uv_rect.zw;
 
@@ -51,7 +63,7 @@ void main() {
 #[fragment]
 #version 450
 
-layout(set = 0, binding = 0) uniform sampler2D albedo_map;
+layout(set = 0, binding = 1) uniform sampler2D albedo_map;
 
 layout(location = 0) in vec4 vertex_color;
 layout(location = 1) in vec4 vertex_emission;
