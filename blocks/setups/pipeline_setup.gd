@@ -1,6 +1,6 @@
 class_name PipelineSetup extends Resource
 
-@export var primitive := RenderingDevice.RenderPrimitive.RENDER_PRIMITIVE_TRIANGLES
+@export var primitive := RenderingDevice.RenderPrimitive.RENDER_PRIMITIVE_TRIANGLE_STRIPS
 
 @export_group("Depth")
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "") var enable_depth_test: bool = false

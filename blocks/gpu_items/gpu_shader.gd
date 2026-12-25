@@ -7,6 +7,5 @@ func create(rd: RenderingDevice, shader_file: RDShaderFile) -> void:
 	var spirv := shader_file.get_spirv()
 	rid = _rd.shader_create_from_spirv(spirv)
 
-func free_rid() -> void:
-	if rid.is_valid():
-		_free_rid()
+func is_valid() -> bool:
+	return rid.is_valid()

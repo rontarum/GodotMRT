@@ -27,8 +27,6 @@ const DATA_FORMATS: Dictionary[Format, RenderingDevice.DataFormat] = {
 var format: RenderingDevice.DataFormat:
 	get: return DATA_FORMATS[_format]
 
-var size: Vector2i
-
 func get_clear_color() -> Color:
 	assert(attachment)
 	return attachment.get_clear_color()

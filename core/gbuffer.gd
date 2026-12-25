@@ -26,7 +26,7 @@ func create(_size: Vector2i) -> void:
 		
 		var target: RenderBuffer = list[key]
 		var gtex: GPUTexture = texture_list[key]
-		gtex.create(_rd, target.format, target.usage_bits)
+		gtex.create(_rd, size, target.format, target.usage_bits)
 		textures.append(gtex.rid)
 			
 	# buffers order = glsl layout order. depth go last
@@ -36,8 +36,7 @@ func get_render_target(type: Type) -> RenderBuffer:
 	return list.get(type)
 
 func get_texture(type: Type) -> RID:
-	var target: RenderBuffer = get_render_target(type)
-	return target.rid
+	return texture_list[type].rid
 
 func get_framebuffer_format() -> int:
 	return gpu_framebuffer.get_format()
@@ -66,5 +65,7 @@ func get_clear_colors() -> PackedColorArray:
 func free_rid() -> void:
 	gpu_framebuffer.free_rid()
 	
-	for buffer: RenderBuffer in list.values():
-		buffer.free_rid()
+	for gtex: GPUTexture in texture_list.values():
+		gtex.free_rid()
+		
+	texture_list.clear()

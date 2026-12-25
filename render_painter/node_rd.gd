@@ -21,8 +21,12 @@ func _ready() -> void:
 	modulate = get_random_color()
 
 func _physics_process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	
 	time += delta
 	depth = (sin(time) + 1.0) * 0.5
+	RenderPainter.update_node(self)
 
 func _enter_tree() -> void:
 	if not Engine.is_editor_hint():

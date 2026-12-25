@@ -69,13 +69,3 @@ func _expand_capacity() -> void:
 	
 	for i: int in range(capacity - 1, old_capacity - 1, -1):
 		free_slots.append(i)
-
-class SpriteData:
-	var color: Color
-	
-	var axis_x: Vector2
-	var axis_y: Vector2
-	var origin: Vector2
-	
-	var depth: float
-	var elevation: float

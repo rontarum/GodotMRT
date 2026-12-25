@@ -1,8 +1,9 @@
 class_name DebugPreviewPass extends RenderPass
 
+@export var size: Vector2i = Vector2i(480, 270)
 @export var output_setup: RenderBuffer
 
-var output_texture: GPUTexture
+var output_texture := GPUTexture.new()
 
 var mode: GBuffer.Type
 
@@ -13,7 +14,7 @@ func create(_gbuffer: GBuffer) -> void:
 func _create() -> void:
 	create_shader()
 	
-	output_texture.create(_rd, output_setup.format, output_setup.usage_bits)
+	output_texture.create(_rd, size, output_setup.format, output_setup.usage_bits)
 	
 	create_framebuffer([output_texture.rid])
 	var framebuffer_format: int = gpu_framebuffer.get_format()
@@ -36,7 +37,8 @@ func _build_uniforms() -> void:
 		
 	create_uniform_set(uniforms)
 
-func _post_free_rid() -> void:
+func _early_free_rid() -> void:
+	gpu_framebuffer.free_rid()
 	output_texture.free_rid()
 
 func _draw(draw_list: int) -> void:

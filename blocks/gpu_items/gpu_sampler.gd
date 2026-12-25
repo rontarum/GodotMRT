@@ -13,6 +13,5 @@ func create(rd: RenderingDevice, filter := RenderingDevice.SamplerFilter.SAMPLER
 	
 	rid = _rd.sampler_create(state)
 
-func free_rid() -> void:
-	if rid.is_valid():
-		_free_rid()
+func is_valid() -> bool:
+	return rid.is_valid()

@@ -16,8 +16,6 @@ func create(rd: RenderingDevice, type: Type, data: PackedByteArray) -> void:
 			rid = _rd.uniform_buffer_create(data.size(), data)
 		Type.STORAGE:
 			rid = _rd.storage_buffer_create(data.size(), data)
-	print(type)
 
-func free_rid() -> void:
-	if rid.is_valid():
-		_free_rid()
+func is_valid() -> bool:
+	return rid.is_valid()

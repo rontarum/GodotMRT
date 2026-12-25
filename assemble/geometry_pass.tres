@@ -14,5 +14,5 @@ metadata/_custom_type_script = "uid://hfp0p2pt0m0j"
 script = ExtResource("1_gojmk")
 shader_file = ExtResource("3_5x5n7")
 pipeline_setup = SubResource("Resource_272bh")
-draw_flags = 65791
+clear_mode = 3
 metadata/_custom_type_script = "uid://qpu57i2i0adg"

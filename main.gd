@@ -49,7 +49,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				type = GBuffer.Type.DEPTH
 			KEY_6:
 				test_res = !test_res
-				var res: Vector2i = renderer.test_resolution if test_res else renderer.resolution
+				var res: Vector2i = test_resolution if test_res else resolution
 				RenderingServer.call_on_render_thread(renderer.resize.bind(res))
 			KEY_ESCAPE:
 				get_tree().quit()

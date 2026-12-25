@@ -6,8 +6,6 @@ var output_texture: Texture2DRD
 @export var geometry_pass: GeometryPass
 @export var preview_pass: DebugPreviewPass
 
-var rd := RenderingServer.get_rendering_device()
-
 func create(size: Vector2i, output: Texture2DRD, sprite_data: PackedByteArray) -> void:
 	gbuffer.create(size)
 	
@@ -15,7 +13,7 @@ func create(size: Vector2i, output: Texture2DRD, sprite_data: PackedByteArray) -
 	preview_pass.create(gbuffer)
 	
 	output_texture = output
-	output_texture.texture_rd_rid = preview_pass.output_buffer.rid
+	output_texture.texture_rd_rid = preview_pass.output_texture.rid
 
 func resize(size: Vector2i) -> void:
 	free_rid()

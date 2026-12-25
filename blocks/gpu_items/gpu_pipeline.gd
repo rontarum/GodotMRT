@@ -22,7 +22,8 @@ func create(rd: RenderingDevice, setup: PipelineSetup, shader: RID, framebuffer_
 		setup.primitive,
 		rasterization_state, multisample_state, depth_stencil_state, color_blend_state
 	)
+	
+	assert(is_valid())
 
-func free_rid() -> void:
-	if _rd.render_pipeline_is_valid(rid):
-		_free_rid()
+func is_valid() -> bool:
+	return rid.is_valid() and _rd.render_pipeline_is_valid(rid)

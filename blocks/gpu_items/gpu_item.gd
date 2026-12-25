@@ -6,12 +6,14 @@ var rid: RID
 @warning_ignore("unused_private_class_variable")
 var _rd: RenderingDevice
 
-@abstract
-func free_rid() -> void
 
-func _free_rid() -> void:
-	_rd.free_rid(rid)
-	rid = RID()
+@abstract
+func is_valid() -> bool
+
+func free_rid() -> void:
+	if is_valid():
+		_rd.free_rid(rid)
+		rid = RID()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_PREDELETE:

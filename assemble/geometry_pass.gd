@@ -4,13 +4,19 @@ const SPRITE_STRIDE_BYTES: int = 48
 
 var sprite_buffer := GPUBuffer.new()
 
+var temp_sprite := SpriteTexture.new()
+
 var sprite_data: PackedByteArray
 var camera_position: Vector2i
 
 func create(_gbuffer: GBuffer, _sprite_data: PackedByteArray, _camera_position := Vector2i.ZERO) -> void:
+	free_rid()
+	
 	gbuffer = _gbuffer
 	sprite_data = _sprite_data
 	camera_position = _camera_position
+	
+	gpu_framebuffer = gbuffer.gpu_framebuffer
 	sprite_buffer.create(_rd, GPUBuffer.Type.STORAGE, _sprite_data)
 	
 	_create()
@@ -20,8 +26,11 @@ func update(_sprite_data: PackedByteArray, _camera_position: Vector2i) -> void:
 	camera_position = _camera_position
 
 func _create() -> void:
+	
 	create_shader()
 	create_sampler()
+	
+	temp_sprite.create()
 	
 	_build_uniforms()
 	
@@ -29,6 +38,11 @@ func _create() -> void:
 
 func _update_buffers() -> void:
 	_rd.buffer_update(sprite_buffer.rid, 0, sprite_data.size(), sprite_data)
+
+func _late_free_rid() -> void:
+	if temp_sprite:
+		temp_sprite.free_rid()
+	sprite_buffer.free_rid()
 
 func _draw(draw_list: int) -> void:
 	var pos := Vector2(camera_position)
@@ -54,8 +68,8 @@ func _build_uniforms() -> void:
 		GPUBuffer.Type.STORAGE, 0, sprite_buffer.rid
 	)
 	
-	var sprite := SpriteTexture.new()
 	var test_uf: RDUniform = GPUUniforms.texture_to_uniform(
-		1, sprite.buffer.rid, gpu_sampler.rid
+		1, gpu_sampler.rid, temp_sprite.texture.rid
 	)
+	
 	create_uniform_set([sprites_uf, test_uf])
