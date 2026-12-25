@@ -16,7 +16,7 @@ const DATA_FORMATS: Dictionary[Format, RenderingDevice.DataFormat] = {
 		name = val
 		resource_name = name + "Buffer"
 
-@export var format: Format
+@export var _format: Format
 @export_flags(
 	"Sampling:1", "Color attach:2", "Depth stencil attach:4",
 	"Storage:8", "Update:64", "Copy from:128", "Copy to:256"
@@ -24,33 +24,11 @@ const DATA_FORMATS: Dictionary[Format, RenderingDevice.DataFormat] = {
 
 @export var attachment: BlendStateAttachment
 
-var rid: RID
+var format: RenderingDevice.DataFormat:
+	get: return DATA_FORMATS[_format]
+
 var size: Vector2i
-
-var _rd := RenderingServer.get_rendering_device()
-
-func create(_size: Vector2i, _data: Array[PackedByteArray] = []) -> void:
-	free_rid()
-	
-	size = _size
-	
-	var v := RDTextureView.new()
-	var f := RDTextureFormat.new()
-	f.width = size.x
-	f.height = size.y
-	f.format = DATA_FORMATS[format]
-	f.usage_bits = usage_bits
-	
-	rid = _rd.texture_create(f, v, _data)
-	_rd.set_resource_name(rid, name)
-	
-	assert(_rd.texture_is_valid(rid))
 
 func get_clear_color() -> Color:
 	assert(attachment)
 	return attachment.get_clear_color()
-
-func free_rid() -> void:
-	if _rd.texture_is_valid(rid):
-		_rd.free_rid(rid)
-		rid = RID()

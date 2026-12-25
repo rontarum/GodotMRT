@@ -2,13 +2,12 @@ class_name SpriteTexture extends RefCounted
 
 const TEXTURE := preload("res://biter.png")
 
-var buffer: RenderBuffer
+var texture: GPUTexture
+
+var rd := RenderingServer.get_rendering_device()
 
 func _init() -> void:
-	buffer = RenderBuffer.new()
-	buffer.name = "BiterTexture"
-	buffer.format = RenderBuffer.Format.R8G8B8A8_UNORM
-	buffer.usage_bits = RenderingDevice.TextureUsageBits.TEXTURE_USAGE_SAMPLING_BIT
+	texture = GPUTexture.new()
 	
 	var img: Image = TEXTURE.get_image()
 	
@@ -19,4 +18,4 @@ func _init() -> void:
 		img.convert(Image.FORMAT_RGBA8)
 		push_warning("WRONG FORMAT TEXTURE! %s" % TEXTURE)
 		
-	buffer.create(img.get_size(), [img.get_data()])
+	texture.create(rd, RenderingDevice.DATA_FORMAT_R8G8B8A8_UNORM, RenderingDevice.TextureUsageBits.TEXTURE_USAGE_SAMPLING_BIT, [img.get_data()])

@@ -1,6 +1,8 @@
 class_name DebugPreviewPass extends RenderPass
 
-@export var output_buffer: RenderBuffer
+@export var output_setup: RenderBuffer
+
+var output_texture: GPUTexture
 
 var mode: GBuffer.Type
 
@@ -11,13 +13,14 @@ func create(_gbuffer: GBuffer) -> void:
 func _create() -> void:
 	create_shader()
 	
-	output_buffer.create(gbuffer.size)
-	create_framebuffer([output_buffer.rid])
+	output_texture.create(_rd, output_setup.format, output_setup.usage_bits)
 	
-	var framebuffer_format: int = _rd.framebuffer_get_format(framebuffer)
+	create_framebuffer([output_texture.rid])
+	var framebuffer_format: int = gpu_framebuffer.get_format()
+	
 	var attachments: Array[RDPipelineColorBlendStateAttachment] = [] 
 	attachments.append(RDPipelineColorBlendStateAttachment.new())
-	create_pipeline(framebuffer_format, attachments)
+	create_pipeline(framebuffer_format, RenderingDevice.INVALID_FORMAT_ID, attachments)
 	
 	create_sampler()
 	_build_uniforms()
@@ -26,16 +29,15 @@ func _build_uniforms() -> void:
 	var uniforms: Array[RDUniform] = []
 	for type: GBuffer.Type in GBuffer.Type.values():
 		var id := type as int
-		var uf: RDUniform = Uniform.create(
-			Uniform.Type.TEXTURE_SAMPLER, id, gbuffer.get_texture(type), sampler.rid
-			)
+		var uf: RDUniform = GPUUniforms.texture_to_uniform(
+			id, gpu_sampler.rid, gbuffer.get_texture(type)
+		)
 		uniforms.append(uf)
 		
-	create_uniform_set(&"preview", uniforms)
+	create_uniform_set(uniforms)
 
-func free_rid() -> void:
-	super()
-	output_buffer.free_rid()
+func _post_free_rid() -> void:
+	output_texture.free_rid()
 
 func _draw(draw_list: int) -> void:
 	var data: PackedByteArray = PackedInt32Array([

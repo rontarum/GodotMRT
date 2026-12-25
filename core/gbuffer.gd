@@ -3,11 +3,14 @@ class_name GBuffer extends Resource
 
 enum Type {COLOR, NORMAL, EMISSION, OBJECT_ID, DEPTH}
 
-var framebuffer: RID
 
 @export var list: Dictionary[Type, RenderBuffer] = {}
 
+var texture_list: Dictionary[Type, GPUTexture] = {}
+
 var size: Vector2i
+
+var gpu_framebuffer := GPUFramebuffer.new()
 
 var _rd := RenderingServer.get_rendering_device()
 
@@ -17,33 +20,36 @@ func create(_size: Vector2i) -> void:
 	assert(!list.is_empty(), "GBuffer.list is empty! Assign RenderBuffers in the inspector.")
 	size = _size
 	
-	# buffers order = glsl layout order. depth go last
 	var textures: Array[RID] = []
-	for buffer: RenderBuffer in list.values():
-		buffer.create(size)
-		textures.append(buffer.rid)
+	for key: Type in list.keys():
+		texture_list.set(key, GPUTexture.new())
 		
-	framebuffer = _rd.framebuffer_create(textures)
-	assert(_rd.framebuffer_is_valid(framebuffer))
+		var target: RenderBuffer = list[key]
+		var gtex: GPUTexture = texture_list[key]
+		gtex.create(_rd, target.format, target.usage_bits)
+		textures.append(gtex.rid)
+			
+	# buffers order = glsl layout order. depth go last
+	gpu_framebuffer.create(_rd, textures)
 
-func get_render_buffer(type: Type) -> RenderBuffer:
+func get_render_target(type: Type) -> RenderBuffer:
 	return list.get(type)
 
 func get_texture(type: Type) -> RID:
-	var buffer: RenderBuffer = get_render_buffer(type)
-	return buffer.rid
+	var target: RenderBuffer = get_render_target(type)
+	return target.rid
 
 func get_framebuffer_format() -> int:
-	return _rd.framebuffer_get_format(framebuffer)
+	return gpu_framebuffer.get_format()
 
 func get_attachments() -> Array[RDPipelineColorBlendStateAttachment]:
 	var attachments: Array[RDPipelineColorBlendStateAttachment] = []
 	
-	for buffer: RenderBuffer in list.values():
-		if not buffer.attachment:
+	for target: RenderBuffer in list.values():
+		if not target.attachment:
 			continue
 			
-		var attachment := buffer.attachment.create()
+		var attachment := target.attachment.create()
 		attachments.append(attachment)
 		
 	return attachments
@@ -58,9 +64,7 @@ func get_clear_colors() -> PackedColorArray:
 	return colors
 
 func free_rid() -> void:
-	if _rd.framebuffer_is_valid(framebuffer):
-		_rd.free_rid(framebuffer)
-		framebuffer = RID()
-		
+	gpu_framebuffer.free_rid()
+	
 	for buffer: RenderBuffer in list.values():
 		buffer.free_rid()

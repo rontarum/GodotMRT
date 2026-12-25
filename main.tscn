@@ -13,10 +13,10 @@ script = ExtResource("1_ig7tw")
 renderer = ExtResource("2_h2yge")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1184353514]
+layer = -1
 
 [node name="Preview" type="TextureRect" parent="CanvasLayer" unique_id=1172638636]
 unique_name_in_owner = true
-visible = false
 texture_filter = 1
 offset_right = 480.0
 offset_bottom = 270.0
@@ -30,69 +30,70 @@ position_smoothing_speed = 16.0
 script = ExtResource("2_0xm2m")
 
 [node name="NodeRD" type="Node2D" parent="." unique_id=1363082547]
+modulate = Color(0.85504526, 0.9984635, 0.43589914, 1)
 texture_filter = 1
-position = Vector2(864.9999, 431.99994)
+position = Vector2(242.99988, 67.99997)
 scale = Vector2(10, 10)
 script = ExtResource("4_1bvp3")
 texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD2" type="Node2D" parent="." unique_id=1315524176]
-modulate = Color(0.30160263, 0.8164317, 0.31252927, 1)
+modulate = Color(0.07598477, 0.11501156, 0.6186754, 1)
 texture_filter = 1
-position = Vector2(711.00006, 354.00003)
+position = Vector2(89.00006, -9.999939)
 scale = Vector2(10, 10)
 script = ExtResource("4_1bvp3")
 texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD3" type="Node2D" parent="." unique_id=1081279428]
-modulate = Color(0.28156498, 0.78842586, 0.39050788, 1)
+modulate = Color(0.79459345, 0.36675617, 0.4682819, 1)
 texture_filter = 1
-position = Vector2(881, 323)
+position = Vector2(259, -40.99997)
 scale = Vector2(10, 10)
 script = ExtResource("4_1bvp3")
 texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD4" type="Node2D" parent="." unique_id=250894835]
-modulate = Color(0.78538185, 0.46923524, 0.21294627, 1)
+modulate = Color(0.2625945, 0.9763744, 0.1255497, 1)
 texture_filter = 1
-position = Vector2(1056, 436.00003)
+position = Vector2(434, 72.00006)
 scale = Vector2(10, 10)
 script = ExtResource("4_1bvp3")
 texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD5" type="Node2D" parent="." unique_id=1161269800]
-modulate = Color(0.9559754, 0.80119973, 0.050598923, 1)
+modulate = Color(0.6117501, 0.3679764, 0.24758613, 1)
 texture_filter = 1
-position = Vector2(941, 489.00003)
+position = Vector2(319, 125.00006)
 scale = Vector2(10, 10)
 script = ExtResource("4_1bvp3")
 texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD6" type="Node2D" parent="." unique_id=788481401]
-modulate = Color(0.2251764, 0.42481393, 0.6615799, 1)
+modulate = Color(0.61947024, 0.50824153, 0.19128206, 1)
 texture_filter = 1
-position = Vector2(765.99994, 499)
+position = Vector2(143.99994, 135.00003)
 scale = Vector2(10, 10)
 script = ExtResource("4_1bvp3")
 texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD7" type="Node2D" parent="." unique_id=1757913364]
-modulate = Color(0.52100766, 0.1423226, 0.97454005, 1)
+modulate = Color(0.53519785, 0.29902062, 0.967543, 1)
 texture_filter = 1
-position = Vector2(865, 571)
+position = Vector2(243, 207.00003)
 scale = Vector2(10, 10)
 script = ExtResource("4_1bvp3")
 texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD8" type="Node2D" parent="." unique_id=437863341]
-modulate = Color(0.5293212, 0.2516554, 0.77525336, 1)
+modulate = Color(0.17890294, 0.9198837, 0.28558692, 1)
 texture_filter = 1
 position = Vector2(-77.99994, -72.999985)
 scale = Vector2(10, 10)

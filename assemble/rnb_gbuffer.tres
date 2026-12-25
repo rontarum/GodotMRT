@@ -34,7 +34,6 @@ metadata/_custom_type_script = "uid://dpxbavbotd6wq"
 resource_name = "EmissionBuffer"
 script = ExtResource("1_vkqiu")
 name = &"Emission"
-format = 1
 attachment = SubResource("Resource_5vw27")
 metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
 
@@ -46,7 +45,6 @@ metadata/_custom_type_script = "uid://dpxbavbotd6wq"
 resource_name = "ObjectIDBuffer"
 script = ExtResource("1_vkqiu")
 name = &"ObjectID"
-format = 2
 attachment = SubResource("Resource_lquwl")
 metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
 
@@ -54,7 +52,6 @@ metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
 resource_name = "DepthBuffer"
 script = ExtResource("1_vkqiu")
 name = &"Depth"
-format = 3
 usage_bits = 5
 metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
 

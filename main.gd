@@ -3,6 +3,8 @@ extends Node2D
 const BITER_TEXTURE: Texture2D = preload("uid://cmb4qmsdjdp0s")
 
 @export var renderer: Renderer
+@export var resolution: Vector2i = Vector2i(480, 270)
+@export var test_resolution: Vector2i = Vector2i(270, 140)
 
 var texture_rd: Texture2DRD
 
@@ -13,13 +15,13 @@ var test_res: bool = false
 
 func _ready() -> void:
 	texture_rd = preview.texture
-	RenderingServer.call_on_render_thread(renderer.create.bind(texture_rd, RenderPainter.buffer))
+	RenderingServer.call_on_render_thread(renderer.create.bind(resolution, texture_rd, RenderPainter.buffer))
 	
 	preview.show()
 
 func _process(_delta: float) -> void:
 	var camera_center: Vector2 = camera.get_screen_center_position()
-	var camera_top_left: Vector2i = (camera_center - Vector2(renderer.resolution) * 0.5).round()
+	var camera_top_left: Vector2i = (camera_center - Vector2(resolution) * 0.5).round()
 	
 	renderer.update(RenderPainter.buffer, camera_top_left)
 	
@@ -29,7 +31,7 @@ func _exit_tree() -> void:
 	RenderingServer.call_on_render_thread(renderer.free_rid)
 	
 func _setup() -> void:
-	renderer.create(texture_rd, RenderPainter.buffer)
+	renderer.create(resolution, texture_rd, RenderPainter.buffer)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.is_pressed():

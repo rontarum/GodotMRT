@@ -1,16 +1,17 @@
 class_name GeometryPass extends RenderPass
 
-var sprite_buffer: RID
+const SPRITE_STRIDE_BYTES: int = 48
+
+var sprite_buffer := GPUBuffer.new()
 
 var sprite_data: PackedByteArray
 var camera_position: Vector2i
 
 func create(_gbuffer: GBuffer, _sprite_data: PackedByteArray, _camera_position := Vector2i.ZERO) -> void:
 	gbuffer = _gbuffer
-	print(gbuffer)
 	sprite_data = _sprite_data
 	camera_position = _camera_position
-	sprite_buffer = _rd.storage_buffer_create(_sprite_data.size(), _sprite_data)
+	sprite_buffer.create(_rd, GPUBuffer.Type.STORAGE, _sprite_data)
 	
 	_create()
 
@@ -23,11 +24,11 @@ func _create() -> void:
 	create_sampler()
 	
 	_build_uniforms()
-	framebuffer = gbuffer.framebuffer
-	create_pipeline(gbuffer.get_framebuffer_format(), gbuffer.get_attachments())
+	
+	create_pipeline(gbuffer.get_framebuffer_format(), RenderingDevice.INVALID_FORMAT_ID, gbuffer.get_attachments())
 
 func _update_buffers() -> void:
-	_rd.buffer_update(sprite_buffer, 0, sprite_data.size(), sprite_data)
+	_rd.buffer_update(sprite_buffer.rid, 0, sprite_data.size(), sprite_data)
 
 func _draw(draw_list: int) -> void:
 	var pos := Vector2(camera_position)
@@ -38,25 +39,23 @@ func _draw(draw_list: int) -> void:
 		0.0, 0.0, 1.0, 1.0,
 	]).to_byte_array()
 	
+	var sprite_count: int = sprite_data.size() / SPRITE_STRIDE_BYTES
+	if sprite_count == 0:
+		return
+	
 	_rd.draw_list_set_push_constant(draw_list, data, data.size())
-	_rd.draw_list_draw(draw_list, false, 1, 4)
+	_rd.draw_list_draw(draw_list, false, sprite_count, 4)
 
 func _draw_get_clear_colors() -> PackedColorArray:
 	return gbuffer.get_clear_colors()
 
-func _draw_quad(draw_list: int, quad: QuadData, camera_pos: Vector2, resolution: Vector2) -> void:
-	var data: PackedByteArray = quad.to_push_constant(camera_pos, resolution)
-	_rd.draw_list_set_push_constant(draw_list, data, data.size())
-	_rd.draw_list_draw(draw_list, false, 1, 4)
-
 func _build_uniforms() -> void:
-	var sprites_uf: RDUniform = Uniform.create(
-		Uniform.Type.STORAGE_BUFFER, 0, sprite_buffer
+	var sprites_uf: RDUniform = GPUUniforms.buffer_to_uniform(
+		GPUBuffer.Type.STORAGE, 0, sprite_buffer.rid
 	)
 	
 	var sprite := SpriteTexture.new()
-	var test_uf: RDUniform = Uniform.create(
-		Uniform.Type.TEXTURE_SAMPLER, 1, sprite.buffer.rid, sampler.rid
+	var test_uf: RDUniform = GPUUniforms.texture_to_uniform(
+		1, sprite.buffer.rid, gpu_sampler.rid
 	)
-	create_uniform_set(&"textures", [sprites_uf, test_uf])
-	
+	create_uniform_set([sprites_uf, test_uf])
