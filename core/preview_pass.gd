@@ -1,20 +1,20 @@
-class_name DebugPreviewPass extends RenderPass
+class_name PreviewPass extends RenderPass
 
-@export var size: Vector2i = Vector2i(480, 270)
-@export var output_setup: RenderBuffer
+var size: Vector2i
+var preview_target: RenderTarget
 
 var output_texture := GPUTexture.new()
 
 var mode: GBuffer.Type
 
-func create(_gbuffer: GBuffer) -> void:
-	gbuffer = _gbuffer
-	_create()
+func configure(target_size: Vector2i, target: RenderTarget) -> void:
+	size = target_size
+	preview_target = target
 
 func _create() -> void:
 	create_shader()
 	
-	output_texture.create(_rd, size, output_setup.format, output_setup.usage_bits)
+	output_texture.create(_rd, size, preview_target.format, preview_target.usage_bits)
 	
 	create_framebuffer([output_texture.rid])
 	var framebuffer_format: int = gpu_framebuffer.get_format()

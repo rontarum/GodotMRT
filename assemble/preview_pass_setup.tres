@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RenderPassSetup" format=3 uid="uid://u30cst0ds1uo"]
+
+[ext_resource type="Script" uid="uid://hfp0p2pt0m0j" path="res://blocks/setups/pipeline_setup.gd" id="1_md53x"]
+[ext_resource type="Script" uid="uid://cweipp4322lr5" path="res://blocks/setups/render_pass_setup.gd" id="2_s6qjd"]
+[ext_resource type="RDShaderFile" uid="uid://bs7e7twin6gt3" path="res://shaders/preview_shader.glsl" id="3_lfy3e"]
+
+[sub_resource type="Resource" id="Resource_dg77c"]
+script = ExtResource("1_md53x")
+metadata/_custom_type_script = "uid://hfp0p2pt0m0j"
+
+[resource]
+script = ExtResource("2_s6qjd")
+shader_file = ExtResource("3_lfy3e")
+pipeline_setup = SubResource("Resource_dg77c")
+metadata/_custom_type_script = "uid://cweipp4322lr5"

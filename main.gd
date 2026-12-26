@@ -2,10 +2,11 @@ extends Node2D
 
 const BITER_TEXTURE: Texture2D = preload("uid://cmb4qmsdjdp0s")
 
-@export var renderer: Renderer
+@export var render_config: RenderConfig
 @export var resolution: Vector2i = Vector2i(480, 270)
 @export var test_resolution: Vector2i = Vector2i(270, 140)
 
+var renderer: Renderer
 var texture_rd: Texture2DRD
 
 var test_res: bool = false
@@ -14,6 +15,8 @@ var test_res: bool = false
 @onready var camera: Camera2D = %Camera2D
 
 func _ready() -> void:
+	renderer = Renderer.new(render_config)
+	
 	texture_rd = preview.texture
 	RenderingServer.call_on_render_thread(renderer.create.bind(resolution, texture_rd, RenderPainter.buffer))
 	
@@ -48,6 +51,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_5:
 				type = GBuffer.Type.DEPTH
 			KEY_6:
+				type = GBuffer.Type.HEIGHT
+			KEY_7:
 				test_res = !test_res
 				var res: Vector2i = test_resolution if test_res else resolution
 				RenderingServer.call_on_render_thread(renderer.resize.bind(res))

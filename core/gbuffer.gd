@@ -1,39 +1,40 @@
-@tool
-class_name GBuffer extends Resource
+class_name GBuffer extends RefCounted
 
-enum Type {COLOR, NORMAL, EMISSION, OBJECT_ID, DEPTH}
+enum Type {COLOR, NORMAL, EMISSION, OBJECT_ID, HEIGHT, DEPTH}
 
-
-@export var list: Dictionary[Type, RenderBuffer] = {}
-
-var texture_list: Dictionary[Type, GPUTexture] = {}
-
+var setup: GBufferSetup
 var size: Vector2i
 
+var texture_list: Dictionary[Type, GPUTexture] = {}
 var gpu_framebuffer := GPUFramebuffer.new()
 
-var _rd := RenderingServer.get_rendering_device()
+var _rd: RenderingDevice
 
-func create(_size: Vector2i) -> void:
-	free_rid()
-	
-	assert(!list.is_empty(), "GBuffer.list is empty! Assign RenderBuffers in the inspector.")
+func create(rd: RenderingDevice, _setup: GBufferSetup, _size: Vector2i) -> void:
+	_rd = rd
+	setup = _setup
+	assert(!setup.list.is_empty(), "GBuffer.list is empty! Assign RenderTargets in the inspector.")
 	size = _size
 	
+	free_rid()
+	
 	var textures: Array[RID] = []
-	for key: Type in list.keys():
-		texture_list.set(key, GPUTexture.new())
+	
+	for type: Type in Type.values():
+		var target: RenderTarget = setup.list.get(type)
+		if not target:
+			continue
+			
+		texture_list.set(type, GPUTexture.new())
 		
-		var target: RenderBuffer = list[key]
-		var gtex: GPUTexture = texture_list[key]
+		var gtex: GPUTexture = texture_list[type]
 		gtex.create(_rd, size, target.format, target.usage_bits)
 		textures.append(gtex.rid)
-			
-	# buffers order = glsl layout order. depth go last
+		
 	gpu_framebuffer.create(_rd, textures)
 
-func get_render_target(type: Type) -> RenderBuffer:
-	return list.get(type)
+func get_render_target(type: Type) -> RenderTarget:
+	return setup.list.get(type)
 
 func get_texture(type: Type) -> RID:
 	return texture_list[type].rid
@@ -44,8 +45,9 @@ func get_framebuffer_format() -> int:
 func get_attachments() -> Array[RDPipelineColorBlendStateAttachment]:
 	var attachments: Array[RDPipelineColorBlendStateAttachment] = []
 	
-	for target: RenderBuffer in list.values():
-		if not target.attachment:
+	for type: Type in Type.values():
+		var target: RenderTarget = setup.list.get(type)
+		if not target or not target.attachment:
 			continue
 			
 		var attachment := target.attachment.create()
@@ -55,11 +57,12 @@ func get_attachments() -> Array[RDPipelineColorBlendStateAttachment]:
 
 func get_clear_colors() -> PackedColorArray:
 	var colors := PackedColorArray()
-	for buffer: RenderBuffer in list.values():
-		if not buffer.attachment:
+	for type: Type in Type.values():
+		var target: RenderTarget = setup.list.get(type)
+		if not target or not target.attachment:
 			continue
 			
-		colors.append(buffer.get_clear_color())
+		colors.append(target.get_clear_color())
 	return colors
 
 func free_rid() -> void:

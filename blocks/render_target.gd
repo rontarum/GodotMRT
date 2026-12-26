@@ -1,5 +1,5 @@
 @tool
-class_name RenderBuffer extends Resource
+class_name RenderTarget extends Resource
 
 enum Format { R8G8B8A8_UNORM, R16G16B16A16_SFLOAT, R32_UINT, D32_SFLOAT, RG16_SFLOAT }
 
@@ -14,7 +14,7 @@ const DATA_FORMATS: Dictionary[Format, RenderingDevice.DataFormat] = {
 @export var name: StringName = "Color":
 	set(val):
 		name = val
-		resource_name = name + "Buffer"
+		resource_name = name + "Target"
 
 @export var _format: Format
 @export_flags(

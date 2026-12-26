@@ -1,12 +1,9 @@
 @abstract
-class_name RenderPass extends Resource
+class_name RenderPass extends RefCounted
 
 enum ClearMode { NONE, COLOR, DEPTH, COLOR_AND_DEPTH }
 
-@export var shader_file: RDShaderFile
-@export var pipeline_setup: PipelineSetup
-
-@export var clear_mode: ClearMode = ClearMode.NONE
+var setup: RenderPassSetup
 
 var gbuffer: GBuffer
 
@@ -17,7 +14,14 @@ var gpu_pipeline := GPUPipeline.new()
 
 var uniform_sets: Array[GPUUniforms] = []
 
-var _rd := RenderingServer.get_rendering_device()
+var _rd: RenderingDevice
+
+func create(rd: RenderingDevice, pass_setup: RenderPassSetup, target_gbuffer: GBuffer) -> void:
+	_rd = rd
+	setup = pass_setup
+	gbuffer = target_gbuffer
+	free_rid()
+	_create()
 
 @abstract
 func _create() -> void
@@ -27,7 +31,6 @@ func _draw(draw_list: int) -> void
 
 func draw() -> void:
 	_pre_draw()
-	
 	
 	var draw_list: int = _rd.draw_list_begin(gpu_framebuffer.rid, _draw_flags(), _draw_get_clear_colors())
 	
@@ -40,16 +43,15 @@ func draw() -> void:
 	_draw(draw_list)
 	
 	_rd.draw_list_end()
-	_post_draw()
 
 func create_shader() -> void:
-	gpu_shader.create(_rd, shader_file)
+	gpu_shader.create(_rd, setup.shader_file)
 
 func create_framebuffer(output_textures: Array[RID]) -> void:
 	gpu_framebuffer.create(_rd, output_textures)
 
 func create_pipeline(framebuffer_format: int, vertex_format: int, attachments: Array[RDPipelineColorBlendStateAttachment]) -> void:
-	gpu_pipeline.create(_rd, pipeline_setup, gpu_shader.rid, framebuffer_format, vertex_format, attachments)
+	gpu_pipeline.create(_rd, setup.pipeline_setup, gpu_shader.rid, framebuffer_format, vertex_format, attachments)
 
 func create_sampler(filter := RenderingDevice.SAMPLER_FILTER_NEAREST, repeat := RenderingDevice.SamplerRepeatMode.SAMPLER_REPEAT_MODE_CLAMP_TO_EDGE) -> void:
 	gpu_sampler.create(_rd, filter, repeat)
@@ -72,13 +74,7 @@ func free_rid() -> void:
 	gpu_sampler.free_rid()
 	gpu_shader.free_rid()
 
-func _update_buffers() -> void:
-	pass
-
 func _pre_draw() -> void:
-	pass
-
-func _post_draw() -> void:
 	pass
 
 func _early_free_rid() -> void:
@@ -91,7 +87,7 @@ func _draw_get_clear_colors() -> PackedColorArray:
 	return PackedColorArray()
 
 func _draw_flags() -> int:
-	match clear_mode:
+	match setup.clear_mode:
 		ClearMode.NONE:
 			return RenderingDevice.DRAW_DEFAULT_ALL
 		ClearMode.COLOR:

@@ -1,13 +1,13 @@
 @tool
 class_name NodeRD extends Node2D
 
-@export var is_plain: bool = false
+@export var is_flat: bool = false
 @export_range(0.0, 256.0, 1.0, "suffix:px") var elevation: float = 0.0
 
 #HACK
 @export var texture: Texture2D
-var depth: float = 1.0
-var time: float = randf()
+@export var movable: bool = false
+var speed := 100.0
 
 var id: int = -1
 
@@ -21,12 +21,13 @@ func _ready() -> void:
 	modulate = get_random_color()
 
 func _physics_process(delta: float) -> void:
-	if Engine.is_editor_hint():
+	if not movable:
 		return
-	
-	time += delta
-	depth = (sin(time) + 1.0) * 0.5
-	RenderPainter.update_node(self)
+		
+	var dir := Vector2(
+		Input.get_axis(&"ui_left", &"ui_right"), Input.get_axis(&"ui_up", &"ui_down")
+	)
+	global_position += dir * speed * delta
 
 func _enter_tree() -> void:
 	if not Engine.is_editor_hint():

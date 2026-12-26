@@ -8,17 +8,18 @@ var buffer := PackedByteArray()
 var capacity: int = MAX_SPRITES
 var free_slots: Array[int] = []
 
-func _ready() -> void:
+func _init() -> void:
 	buffer.resize(capacity * STRIDE)
 	free_slots.resize(capacity)
 	
 	# В обратном порядке, чтобы pop_back() выдавал слоты 0, 1, 2...
-	for i: int in capacity:
-		free_slots[i] = capacity - 1 - i
+	for slot_index: int in capacity:
+		free_slots[slot_index] = capacity - 1 - slot_index
 
 func add_node(node: NodeRD) -> int:
+	assert(!free_slots.is_empty(), "Достигнут лимит инстансов: рост GPU-буфера пока не реализован")
 	if free_slots.is_empty():
-		_expand_capacity()
+		return -1
 		
 	var slot: int = free_slots.pop_back()
 	sync(slot, node)
@@ -50,10 +51,13 @@ func sync(slot: int, node: NodeRD) -> void:
 	buffer.encode_float(i + 32, t.origin.x)
 	buffer.encode_float(i + 36, t.origin.y)
 	
-	buffer.encode_float(i + 40, node.depth)
+	buffer.encode_float(i + 40, 1.0 if node.is_flat else 0.0)
 	buffer.encode_float(i + 44, node.elevation)
 
 func remove_node(node: NodeRD) -> void:
+	if node.id < 0:
+		return
+	
 	var slot: int = node.id
 	var offset: int = slot * STRIDE
 	
@@ -61,11 +65,3 @@ func remove_node(node: NodeRD) -> void:
 		buffer.encode_float(i, 0.0)
 		
 	free_slots.append(slot)
-
-func _expand_capacity() -> void:
-	var old_capacity: int = capacity
-	capacity *= 2
-	buffer.resize(capacity * STRIDE)
-	
-	for i: int in range(capacity - 1, old_capacity - 1, -1):
-		free_slots.append(i)

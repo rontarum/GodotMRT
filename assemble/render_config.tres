@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RenderConfig" format=3 uid="uid://bc3l8aywc4sne"]
+
+[ext_resource type="Resource" uid="uid://825gdtylme1p" path="res://assemble/gbuffer_setup.tres" id="1_af6qa"]
+[ext_resource type="Resource" uid="uid://cna8c2hwdsmkp" path="res://assemble/geometry_pass_setup.tres" id="2_fhcbs"]
+[ext_resource type="Resource" uid="uid://u30cst0ds1uo" path="res://assemble/preview_pass_setup.tres" id="3_paiff"]
+[ext_resource type="Script" uid="uid://b0nv2qpn1nn57" path="res://blocks/render_target.gd" id="4_fhcbs"]
+[ext_resource type="Script" uid="uid://dd1rrsfffvmug" path="res://core/renderer_config.gd" id="4_y031x"]
+
+[sub_resource type="Resource" id="Resource_272bh"]
+resource_name = "PreviewTarget"
+script = ExtResource("4_fhcbs")
+name = &"Preview"
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[resource]
+script = ExtResource("4_y031x")
+gbuffer_setup = ExtResource("1_af6qa")
+geometry_pass_setup = ExtResource("2_fhcbs")
+preview_pass_setup = ExtResource("3_paiff")
+preview_target = SubResource("Resource_272bh")
+metadata/_custom_type_script = "uid://dd1rrsfffvmug"

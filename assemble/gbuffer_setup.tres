@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="GBufferSetup" format=3 uid="uid://825gdtylme1p"]
+
+[ext_resource type="Script" uid="uid://b0nv2qpn1nn57" path="res://blocks/render_target.gd" id="1_jxv3q"]
+[ext_resource type="Script" uid="uid://dpxbavbotd6wq" path="res://blocks/blend_state_attachment.gd" id="2_bkgd0"]
+[ext_resource type="Script" uid="uid://whqt844fk1bm" path="res://blocks/setups/gbuffer_setup.gd" id="2_n6evp"]
+
+[sub_resource type="Resource" id="Resource_1bvp3"]
+script = ExtResource("2_bkgd0")
+metadata/_custom_type_script = "uid://dpxbavbotd6wq"
+
+[sub_resource type="Resource" id="Resource_2shk0"]
+resource_name = "ColorTarget"
+script = ExtResource("1_jxv3q")
+attachment = SubResource("Resource_1bvp3")
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[sub_resource type="Resource" id="Resource_7mycd"]
+script = ExtResource("2_bkgd0")
+clear_color_type = 1
+metadata/_custom_type_script = "uid://dpxbavbotd6wq"
+
+[sub_resource type="Resource" id="Resource_0xm2m"]
+resource_name = "NormalTarget"
+script = ExtResource("1_jxv3q")
+name = &"Normal"
+attachment = SubResource("Resource_7mycd")
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[sub_resource type="Resource" id="Resource_5vw27"]
+script = ExtResource("2_bkgd0")
+metadata/_custom_type_script = "uid://dpxbavbotd6wq"
+
+[sub_resource type="Resource" id="Resource_vkqiu"]
+resource_name = "EmissionTarget"
+script = ExtResource("1_jxv3q")
+name = &"Emission"
+_format = 1
+attachment = SubResource("Resource_5vw27")
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[sub_resource type="Resource" id="Resource_lquwl"]
+script = ExtResource("2_bkgd0")
+metadata/_custom_type_script = "uid://dpxbavbotd6wq"
+
+[sub_resource type="Resource" id="Resource_25g48"]
+resource_name = "ObjectIDTarget"
+script = ExtResource("1_jxv3q")
+name = &"ObjectID"
+_format = 2
+attachment = SubResource("Resource_lquwl")
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[sub_resource type="Resource" id="Resource_height_attachment"]
+script = ExtResource("2_bkgd0")
+metadata/_custom_type_script = "uid://dpxbavbotd6wq"
+
+[sub_resource type="Resource" id="Resource_height_target"]
+resource_name = "HeightTarget"
+script = ExtResource("1_jxv3q")
+name = &"Height"
+_format = 4
+attachment = SubResource("Resource_height_attachment")
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[sub_resource type="Resource" id="Resource_ilpnb"]
+resource_name = "DepthTarget"
+script = ExtResource("1_jxv3q")
+name = &"Depth"
+_format = 3
+usage_bits = 5
+metadata/_custom_type_script = "uid://b0nv2qpn1nn57"
+
+[resource]
+script = ExtResource("2_n6evp")
+list = Dictionary[int, ExtResource("1_jxv3q")]({
+0: SubResource("Resource_2shk0"),
+1: SubResource("Resource_0xm2m"),
+2: SubResource("Resource_vkqiu"),
+3: SubResource("Resource_25g48"),
+4: SubResource("Resource_height_target"),
+5: SubResource("Resource_ilpnb")
+})
+metadata/_custom_type_script = "uid://whqt844fk1bm"

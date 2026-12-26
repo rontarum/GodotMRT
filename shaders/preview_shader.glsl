@@ -21,7 +21,8 @@ layout(set = 0, binding = 0) uniform sampler2D color_buffer;
 layout(set = 0, binding = 1) uniform sampler2D normal_buffer;
 layout(set = 0, binding = 2) uniform sampler2D emission_buffer;
 layout(set = 0, binding = 3) uniform usampler2D object_id_buffer;
-layout(set = 0, binding = 4) uniform sampler2D depth_buffer;
+layout(set = 0, binding = 4) uniform sampler2D height_buffer;
+layout(set = 0, binding = 5) uniform sampler2D depth_buffer;
 
 layout(push_constant, std430) uniform ViewParameters {
     ivec4 view_mode;
@@ -55,6 +56,10 @@ void main() {
             ) / 255.0;
             break;
         case 4:
+            vec2 height = texelFetch(height_buffer, pixel, 0).rg;
+            color = vec3(height.x / 256.0, height.y / 256.0, 0.0);
+            break;
+        case 5:
             float depth = texelFetch(depth_buffer, pixel, 0).r;
             color = vec3(1.0 - depth);        
             break;

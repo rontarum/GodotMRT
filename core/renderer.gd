@@ -1,16 +1,27 @@
-class_name Renderer extends Resource
+class_name Renderer extends RefCounted
+
+var config: RenderConfig
+
+var gbuffer := GBuffer.new()
+var geometry_pass := GeometryPass.new()
+var preview_pass := PreviewPass.new()
 
 var output_texture: Texture2DRD
 
-@export var gbuffer: GBuffer
-@export var geometry_pass: GeometryPass
-@export var preview_pass: DebugPreviewPass
+var _rd: RenderingDevice
+
+func _init(_config: RenderConfig) -> void:
+	config = _config
 
 func create(size: Vector2i, output: Texture2DRD, sprite_data: PackedByteArray) -> void:
-	gbuffer.create(size)
+	_rd = RenderingServer.get_rendering_device()
 	
-	geometry_pass.create(gbuffer, sprite_data)
-	preview_pass.create(gbuffer)
+	gbuffer.create(_rd, config.gbuffer_setup, size)
+	
+	geometry_pass.configure(sprite_data.size() / GeometryPass.SPRITE_STRIDE_BYTES)
+	geometry_pass.create(_rd, config.geometry_pass_setup, gbuffer)
+	preview_pass.configure(size, config.preview_target)
+	preview_pass.create(_rd, config.preview_pass_setup, gbuffer)
 	
 	output_texture = output
 	output_texture.texture_rd_rid = preview_pass.output_texture.rid
@@ -23,7 +34,6 @@ func update(sprite_data: PackedByteArray, camera_top_left: Vector2i) -> void:
 	geometry_pass.update(sprite_data, camera_top_left)
 
 func render() -> void:
-	geometry_pass._update_buffers()
 	geometry_pass.draw()
 	preview_pass.draw()
 
