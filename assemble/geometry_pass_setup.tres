@@ -6,6 +6,7 @@
 
 [sub_resource type="Resource" id="Resource_kek77"]
 script = ExtResource("1_jwu6b")
+primitive = 5
 enable_depth_test = true
 enable_depth_write = true
 metadata/_custom_type_script = "uid://hfp0p2pt0m0j"

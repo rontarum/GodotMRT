@@ -10,39 +10,37 @@ struct SpriteData {
     
     float is_flat;
     float elevation;
+    vec2 anchor;
+    vec2 offset;
 };
 
 layout(push_constant, std430) uniform DrawParameters {
     vec4 camera_and_resolution;
-    vec4 uv_rect;
-} draw_parameters;
+};
 
 layout(set = 0, binding = 0, std430) readonly buffer Sprites {
     SpriteData sprites[];
 };
 
-layout(location = 0) out vec4 vertex_color;
-layout(location = 1) out vec4 vertex_emission;
-layout(location = 2) flat out uint vertex_object_id;
-layout(location = 3) out vec2 vertex_uv;
-layout(location = 4) out vec2 vertex_height;
+layout(location = 0) in vec2 position;
+layout(location = 1) in vec2 uv;
 
-const vec2 CORNERS[4] = vec2[4](
-    vec2(0.0, 0.0),
-    vec2(1.0, 0.0),
-    vec2(0.0, 1.0),
-    vec2(1.0, 1.0)
-);
+layout(location = 0) out vec2 vertex_uv;
+layout(location = 1) out vec4 vertex_color;
+layout(location = 2) out vec4 vertex_emission;
+layout(location = 3) out vec2 vertex_height;
+layout(location = 4) flat out uint vertex_object_id;
 
 void main() {
-    vec2 corner = CORNERS[gl_VertexIndex];
-
     SpriteData sprite = sprites[gl_InstanceIndex];
 
-    vec2 camera_position = draw_parameters.camera_and_resolution.xy;
-    vec2 resolution = draw_parameters.camera_and_resolution.zw;
+    vec2 camera_position = camera_and_resolution.xy;
+    vec2 resolution = camera_and_resolution.zw;
 
-    vec2 world_position = sprite.origin + sprite.axis_x * corner.x + sprite.axis_y * corner.y;
+    vec2 world_position =
+        sprite.origin
+        + sprite.axis_x * (position.x + sprite.offset.x)
+        + sprite.axis_y * (position.y + sprite.offset.y);
     world_position.y -= sprite.elevation;
     vec2 pixel_position = world_position - camera_position;
     vec2 normalized_position = pixel_position / resolution;
@@ -51,10 +49,9 @@ void main() {
     float margin = resolution.y * 0.5;
     float depth_span = resolution.y + 2.0 * margin;
 
-    float sprite_height = length(sprite.axis_y);
     float height_value = mix(
-        sprite.elevation + sprite_height * (1.0 - corner.y), 
-        32.0, 
+        sprite.anchor.y - world_position.y,
+        32.0,
         sprite.is_flat
     );
 
@@ -66,7 +63,7 @@ void main() {
     vertex_emission = vec4(1.0);
     vertex_object_id = uint(gl_InstanceIndex);
 
-    vertex_uv = draw_parameters.uv_rect.xy + corner * draw_parameters.uv_rect.zw;
+    vertex_uv = uv;
     vertex_height = vec2(height_value, sprite.elevation);
 
 }
@@ -77,11 +74,11 @@ void main() {
 
 layout(set = 0, binding = 1) uniform sampler2D albedo_map;
 
-layout(location = 0) in vec4 vertex_color;
-layout(location = 1) in vec4 vertex_emission;
-layout(location = 2) flat in uint vertex_object_id;
-layout(location = 3) in vec2 vertex_uv;
-layout(location = 4) in vec2 vertex_height;
+layout(location = 0) in vec2 vertex_uv;
+layout(location = 1) in vec4 vertex_color;
+layout(location = 2) in vec4 vertex_emission;
+layout(location = 3) in vec2 vertex_height;
+layout(location = 4) flat in uint vertex_object_id;
 
 layout(location = 0) out vec4 out_color;
 layout(location = 1) out vec4 out_normal;

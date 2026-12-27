@@ -18,7 +18,7 @@ func create(size: Vector2i, output: Texture2DRD, sprite_data: PackedByteArray) -
 	
 	gbuffer.create(_rd, config.gbuffer_setup, size)
 	
-	geometry_pass.configure(sprite_data.size() / GeometryPass.SPRITE_STRIDE_BYTES)
+	geometry_pass.configure(sprite_data.size() / GeometryPass.SPRITE_STRIDE_BYTES, config.mesh_source)
 	geometry_pass.create(_rd, config.geometry_pass_setup, gbuffer)
 	preview_pass.configure(size, config.preview_target)
 	preview_pass.create(_rd, config.preview_pass_setup, gbuffer)

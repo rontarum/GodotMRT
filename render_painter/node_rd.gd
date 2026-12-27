@@ -5,6 +5,8 @@ class_name NodeRD extends Node2D
 	set(val):
 		offset = val
 		queue_redraw()
+		if id >= 0:
+			RenderPainter.update_node(self)
 @export var is_flat: bool = false
 @export_range(0.0, 256.0, 1.0, "suffix:px") var elevation: float:
 	set(val):
