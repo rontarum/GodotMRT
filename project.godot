@@ -43,7 +43,7 @@ enabled=PackedStringArray("res://addons/no_middle_paste/plugin.cfg")
 folder_colors={
 "res://addons/": "yellow",
 "res://assemble/": "teal",
-"res://blocks/": "yellow",
+"res://blocks/": "orange",
 "res://core/": "red",
 "res://icons/": "orange",
 "res://shaders/": "purple",

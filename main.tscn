@@ -30,7 +30,7 @@ position_smoothing_speed = 16.0
 script = ExtResource("2_0xm2m")
 
 [node name="NodeRD" type="Node2D" parent="." unique_id=1363082547]
-modulate = Color(0.25446036, 0.9994713, 0.9759293, 1)
+modulate = Color(0.35364133, 0.71181196, 0.2428614, 1)
 texture_filter = 1
 position = Vector2(242.99988, 67.99997)
 scale = Vector2(10, 10)
@@ -39,7 +39,7 @@ texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD2" type="Node2D" parent="." unique_id=1315524176]
-modulate = Color(0.8432438, 0.06798202, 0.9280701, 1)
+modulate = Color(0.32833546, 0.93576646, 0.7979076, 1)
 texture_filter = 1
 position = Vector2(47.000004, -30.999998)
 scale = Vector2(10, 10)
@@ -49,7 +49,7 @@ texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD3" type="Node2D" parent="." unique_id=1081279428]
-modulate = Color(0.039722074, 0.85383064, 0.90919554, 1)
+modulate = Color(0.1970861, 0.7421908, 0.7565096, 1)
 texture_filter = 1
 position = Vector2(272, 93.999985)
 scale = Vector2(10, 10)
@@ -58,7 +58,7 @@ texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD4" type="Node2D" parent="." unique_id=250894835]
-modulate = Color(0.7313491, 0.9589524, 0.06304249, 1)
+modulate = Color(0.6287805, 0.8158295, 0.017080167, 1)
 texture_filter = 1
 position = Vector2(434, 72.00006)
 scale = Vector2(10, 10)
@@ -67,7 +67,7 @@ texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD9" type="Node2D" parent="." unique_id=935211825]
-modulate = Color(0.5325071, 0.28061253, 0.66724175, 1)
+modulate = Color(0.05605957, 0.5078627, 0.92540514, 1)
 texture_filter = 1
 position = Vector2(447, 111)
 scale = Vector2(10, 10)
@@ -76,7 +76,7 @@ texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD5" type="Node2D" parent="." unique_id=1161269800]
-modulate = Color(0.78868425, 0.384668, 0.14517686, 1)
+modulate = Color(0.0123986425, 0.61426866, 0.14393, 1)
 texture_filter = 1
 position = Vector2(224.00003, 108)
 scale = Vector2(10, 10)
@@ -85,7 +85,7 @@ texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD6" type="Node2D" parent="." unique_id=788481401]
-modulate = Color(0.651465, 0.6989743, 0.050400328, 1)
+modulate = Color(0.46270627, 0.9450514, 0.5716125, 1)
 texture_filter = 1
 position = Vector2(143.99994, 135.00003)
 scale = Vector2(10, 10)
@@ -94,7 +94,7 @@ texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD7" type="Node2D" parent="." unique_id=1757913364]
-modulate = Color(0.90241116, 0.29870868, 0.6567658, 1)
+modulate = Color(0.18195972, 0.8131474, 0.887886, 1)
 texture_filter = 1
 position = Vector2(243, 207.00003)
 scale = Vector2(10, 10)
@@ -103,9 +103,9 @@ texture = ExtResource("5_lquwl")
 metadata/_custom_type_script = "uid://7oq831yxbxf"
 
 [node name="NodeRD8" type="Node2D" parent="." unique_id=437863341]
-modulate = Color(0.39985445, 0.7699804, 0.32421327, 1)
+modulate = Color(0.22039391, 0.6600084, 0.68051004, 1)
 texture_filter = 1
-position = Vector2(-77.99994, -72.999985)
+position = Vector2(230.00023, 133.33327)
 scale = Vector2(10, 10)
 script = ExtResource("4_1bvp3")
 texture = ExtResource("5_lquwl")

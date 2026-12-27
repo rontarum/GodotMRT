@@ -1,8 +1,15 @@
 @tool
 class_name NodeRD extends Node2D
 
+@export var offset: Vector2:
+	set(val):
+		offset = val
+		queue_redraw()
 @export var is_flat: bool = false
-@export_range(0.0, 256.0, 1.0, "suffix:px") var elevation: float = 0.0
+@export_range(0.0, 256.0, 1.0, "suffix:px") var elevation: float:
+	set(val):
+		elevation = val
+		queue_redraw()
 
 #HACK
 @export var texture: Texture2D
@@ -49,5 +56,6 @@ func _draw() -> void:
 		return
 		
 	if texture:
-		draw_texture(texture, Vector2.ZERO, modulate)
-		draw_rect(Rect2(Vector2.ZERO, texture.get_size()), Color.BISQUE, false)
+		var draw_pos := offset - Vector2(0.0, elevation)
+		draw_texture(texture, draw_pos, modulate)
+		draw_rect(Rect2(draw_pos, texture.get_size()), Color.BISQUE, false)

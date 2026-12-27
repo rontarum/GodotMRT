@@ -39,22 +39,25 @@ void main() {
 
     SpriteData sprite = sprites[gl_InstanceIndex];
 
-    //vec2 local_position = tex_size * corner;
-    
     vec2 camera_position = draw_parameters.camera_and_resolution.xy;
     vec2 resolution = draw_parameters.camera_and_resolution.zw;
 
-    bool flat_sprite = sprite.is_flat > 0.5;
-    float vertical_corner = flat_sprite ? corner.y - 1.0 : corner.y;
-    vec2 world_position = sprite.origin + sprite.axis_x * corner.x + sprite.axis_y * vertical_corner;
+    vec2 world_position = sprite.origin + sprite.axis_x * corner.x + sprite.axis_y * corner.y;
+    world_position.y -= sprite.elevation;
     vec2 pixel_position = world_position - camera_position;
     vec2 normalized_position = pixel_position / resolution;
     vec2 clip_position = normalized_position * 2.0 - 1.0;
 
     float margin = resolution.y * 0.5;
     float depth_span = resolution.y + 2.0 * margin;
+
     float sprite_height = length(sprite.axis_y);
-    float height_value = flat_sprite ? 32.0 : sprite_height * (1.0 - corner.y);
+    float height_value = mix(
+        sprite.elevation + sprite_height * (1.0 - corner.y), 
+        32.0, 
+        sprite.is_flat
+    );
+
     float depth_y = world_position.y + height_value;
     float depth = clamp((camera_position.y + resolution.y + margin - depth_y) / depth_span, 0.0, 1.0);
     gl_Position = vec4(clip_position, depth, 1.0);

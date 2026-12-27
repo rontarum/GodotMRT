@@ -24,6 +24,10 @@ static func texture_to_uniform(binding: int, sampler: RID, texture: RID) -> RDUn
 	return uf
  
 static func buffer_to_uniform(type: GPUBuffer.Type, binding: int, buffer: RID) -> RDUniform:
+	if not type in [GPUBuffer.Type.UNIFORM, GPUBuffer.Type.STORAGE]:
+		push_error("Wrong buffer type for uniform!")
+		return null
+		
 	var uf := RDUniform.new()
 	uf.uniform_type = GPUBuffer.UNIFORM_TYPES[type]
 	uf.binding = binding

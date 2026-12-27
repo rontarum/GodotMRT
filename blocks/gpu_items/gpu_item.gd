@@ -6,7 +6,6 @@ var rid: RID
 @warning_ignore("unused_private_class_variable")
 var _rd: RenderingDevice
 
-
 @abstract
 func is_valid() -> bool
 
