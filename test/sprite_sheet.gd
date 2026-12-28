@@ -2,7 +2,7 @@
 class_name SpriteSheet extends AtlasTexture
 
 const _HIDDEN_PROPERTIES: Array[String] = [
-	"atlas", "margin", "filter_clip"
+	"margin", "filter_clip"
 ]
 
 @export var current_frame: Vector2

@@ -118,6 +118,8 @@ text = "0"
 unique_name_in_owner = true
 oversampling_override = 1.0
 title = "Select frame region"
+unresizable = false
+borderless = false
 
 [node name="SelectionPreview" type="TextureRect" parent="FrameSelectionPopup" unique_id=618187961]
 unique_name_in_owner = true
@@ -127,18 +129,18 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 4.0
 offset_top = 4.0
-offset_right = 96.0
-offset_bottom = 96.0
+offset_right = -4.0
+offset_bottom = -4.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 0
 texture = ExtResource("1_eiqvr")
 
-[node name="SelectionRect" type="Button" parent="FrameSelectionPopup" unique_id=1535799209]
+[node name="SelectionRect" type="Button" parent="FrameSelectionPopup/SelectionPreview" unique_id=1535799209]
 unique_name_in_owner = true
-offset_left = 4.0
-offset_top = 4.0
-offset_right = 96.0
-offset_bottom = 96.0
+layout_mode = 0
+offset_right = 2.0
+offset_bottom = 2.0
 theme_override_styles/normal = SubResource("StyleBoxFlat_dosu4")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_q2d3w")
 theme_override_styles/hover = SubResource("StyleBoxFlat_463ry")
