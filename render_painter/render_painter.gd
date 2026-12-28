@@ -3,7 +3,6 @@ extends Node
 const MAX_SPRITES: int = 100
 const STRIDE: int = 64
 
-var anchor_local: Vector2
 var buffer := PackedByteArray()
 
 var capacity: int = MAX_SPRITES
@@ -50,9 +49,8 @@ func sync(slot: int, node: NodeRD) -> void:
 	buffer.encode_float(i + 40, 1.0 if node.is_flat else 0.0)
 	buffer.encode_float(i + 44, node.elevation)
 	
-	var anchor_world: Vector2 = node.global_position + node.global_scale * (anchor_local + node.offset)
-	buffer.encode_float(i + 48, anchor_world.x)
-	buffer.encode_float(i + 52, anchor_world.y)
+	buffer.encode_float(i + 48, node.global_anchor.x)
+	buffer.encode_float(i + 52, node.global_anchor.y)
 	
 	buffer.encode_float(i + 56, node.offset.x)
 	buffer.encode_float(i + 60, node.offset.y)

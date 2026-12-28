@@ -1,22 +1,32 @@
 @tool
 class_name NodeRD extends Node2D
 
+@export var is_flat: bool = false:
+	set(val):
+		is_flat = val
+		_update()
+
+@export var size: Vector2:
+	set(val):
+		size = val
+		_update()
 @export var offset: Vector2:
 	set(val):
 		offset = val
-		queue_redraw()
-		if id >= 0:
-			RenderPainter.update_node(self)
-@export var is_flat: bool = false
-@export_range(0.0, 256.0, 1.0, "suffix:px") var elevation: float:
+		_update()
+
+@export_range(0.0, 256.0, 1.0, "suffix:px") var elevation: float = 0.0:
 	set(val):
 		elevation = val
-		queue_redraw()
+		_update()
 
-#HACK
-@export var texture: Texture2D
+#HACK----------------------------
 @export var movable: bool = false
 var speed := 100.0
+#-----------------
+
+var local_anchor: Vector2
+var global_anchor: Vector2
 
 var id: int = -1
 
@@ -40,6 +50,7 @@ func _physics_process(delta: float) -> void:
 
 func _enter_tree() -> void:
 	if not Engine.is_editor_hint():
+		_update_anchors()
 		id = RenderPainter.add_node(self)
 
 func _exit_tree() -> void:
@@ -47,17 +58,31 @@ func _exit_tree() -> void:
 		RenderPainter.remove_node(self)
 
 func _notification(what: int) -> void:
-	if Engine.is_editor_hint():
-		return
-		
 	if what == NOTIFICATION_TRANSFORM_CHANGED:
-		RenderPainter.update_node(self)
+		_update()
 
 func _draw() -> void:
 	if not Engine.is_editor_hint():
 		return
 		
-	if texture:
-		var draw_pos := offset - Vector2(0.0, elevation)
-		draw_texture(texture, draw_pos, modulate)
-		draw_rect(Rect2(draw_pos, texture.get_size()), Color.BISQUE, false)
+	var draw_pos := offset - Vector2(0.0, elevation)
+	_draw_preview(draw_pos)
+
+func _update() -> void:
+	if Engine.is_editor_hint():
+		queue_redraw()
+		return
+		
+	_update_anchors()
+	if id >= 0:
+		RenderPainter.update_node(self)
+
+func _update_anchors() -> void:
+	local_anchor = _get_local_anchor()
+	global_anchor = global_position + global_scale * (local_anchor + offset)
+
+func _get_local_anchor() -> Vector2:
+	return Vector2(size.x * 0.5, size.y)
+
+func _draw_preview(draw_pos: Vector2) -> void:
+	draw_rect(Rect2(draw_pos, size), Color.BISQUE, false)

@@ -14,10 +14,6 @@ var test_res: bool = false
 @onready var preview: TextureRect = %Preview
 @onready var camera: Camera2D = %Camera2D
 
-func _enter_tree() -> void:
-	if render_config and render_config.mesh_source:
-		RenderPainter.anchor_local = render_config.mesh_source.get_anchor_position()
-
 func _ready() -> void:
 	renderer = Renderer.new(render_config)
 	

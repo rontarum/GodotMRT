@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://b0ux62ictmr3t"]
+
+[ext_resource type="Texture2D" uid="uid://cmb4qmsdjdp0s" path="res://biter.png" id="1_eiqvr"]
+[ext_resource type="Script" uid="uid://c5tp0yjb63odo" path="res://addons/sprite_inspector/sprite_frame_property_gui.gd" id="1_wg5uo"]
+[ext_resource type="Script" uid="uid://bdtoy3ifup2ku" path="res://addons/sprite_inspector/selection_rect.gd" id="3_7mijf"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wg5uo"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jy4ax"]
+atlas = ExtResource("1_eiqvr")
+region = Rect2(5, 6, 7, 9)
+filter_clip = true
+
+[sub_resource type="LabelSettings" id="LabelSettings_dosu4"]
+font_size = 14
+font_color = Color(0.92156863, 0.22352941, 0.36078432, 0.5882353)
+
+[sub_resource type="LabelSettings" id="LabelSettings_mxlhf"]
+font_size = 14
+font_color = Color(0.5294118, 0.8, 0.078431375, 0.5882353)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dosu4"]
+draw_center = false
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q2d3w"]
+bg_color = Color(1, 0.35114455, 0.31610996, 0.09411765)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.3529412, 0.31764707, 1)
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_463ry"]
+bg_color = Color(0.35686275, 0.6039216, 0.96862745, 0.09411765)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35686275, 0.6039216, 0.96862745, 1)
+corner_detail = 1
+anti_aliasing = false
+
+[node name="FramePicker" type="MarginContainer" unique_id=911084998]
+custom_minimum_size = Vector2(48, 48)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1687.0
+offset_bottom = -1008.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_vertical = 0
+script = ExtResource("1_wg5uo")
+
+[node name="PickButton" type="Button" parent="." unique_id=708461284]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_wg5uo")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=2030371933]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer" unique_id=472322299]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Preview" type="TextureRect" parent="HBoxContainer/MarginContainer" unique_id=39084867]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("AtlasTexture_jy4ax")
+expand_mode = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer" unique_id=1220365312]
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+alignment = 1
+
+[node name="XLabel" type="Label" parent="HBoxContainer/HBoxContainer" unique_id=1388328931]
+layout_mode = 2
+text = "x"
+label_settings = SubResource("LabelSettings_dosu4")
+
+[node name="XValue" type="Label" parent="HBoxContainer/HBoxContainer" unique_id=1868705622]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+
+[node name="YLabel" type="Label" parent="HBoxContainer/HBoxContainer" unique_id=1797423161]
+layout_mode = 2
+text = "y"
+label_settings = SubResource("LabelSettings_mxlhf")
+
+[node name="YValue" type="Label" parent="HBoxContainer/HBoxContainer" unique_id=1703114729]
+unique_name_in_owner = true
+layout_mode = 2
+text = "0"
+
+[node name="FrameSelectionPopup" type="PopupPanel" parent="." unique_id=665202838]
+unique_name_in_owner = true
+oversampling_override = 1.0
+title = "Select frame region"
+
+[node name="SelectionPreview" type="TextureRect" parent="FrameSelectionPopup" unique_id=618187961]
+unique_name_in_owner = true
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 96.0
+offset_bottom = 96.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_eiqvr")
+
+[node name="SelectionRect" type="Button" parent="FrameSelectionPopup" unique_id=1535799209]
+unique_name_in_owner = true
+offset_left = 4.0
+offset_top = 4.0
+offset_right = 96.0
+offset_bottom = 96.0
+theme_override_styles/normal = SubResource("StyleBoxFlat_dosu4")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_q2d3w")
+theme_override_styles/hover = SubResource("StyleBoxFlat_463ry")
+script = ExtResource("3_7mijf")

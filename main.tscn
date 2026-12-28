@@ -3,10 +3,23 @@
 [ext_resource type="Script" uid="uid://bgyj3lkij6ox0" path="res://main.gd" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://1drajacf8wd8" path="res://camera_2d.gd" id="2_0xm2m"]
 [ext_resource type="Resource" uid="uid://bc3l8aywc4sne" path="res://assemble/render_config.tres" id="2_lquwl"]
-[ext_resource type="Script" uid="uid://7oq831yxbxf" path="res://render_painter/node_rd.gd" id="4_1bvp3"]
+[ext_resource type="Script" uid="uid://bq2nwsk5la8m6" path="res://render_painter/sprite_rd.gd" id="4_lquwl"]
 [ext_resource type="Texture2D" uid="uid://cmb4qmsdjdp0s" path="res://biter.png" id="5_lquwl"]
+[ext_resource type="Resource" uid="uid://35isfw7xbt56" path="res://assemble/bitter_mesh.tres" id="6_7mycd"]
+[ext_resource type="Script" uid="uid://f44235v04pus" path="res://test/sprite_sheet.gd" id="6_272bh"]
 
 [sub_resource type="Texture2DRD" id="Texture2DRD_ig7tw"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_272bh"]
+region = Rect2(5, 6, 7, 9)
+script = ExtResource("6_272bh")
+current_frame = Vector2(5, 6)
+metadata/_custom_type_script = "uid://f44235v04pus"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7mycd"]
+atlas = ExtResource("5_lquwl")
+region = Rect2(5, 6, 7, 9)
+filter_clip = true
 
 [node name="Main" type="Node2D" unique_id=1698947601]
 script = ExtResource("1_ig7tw")
@@ -17,6 +30,7 @@ layer = -1
 
 [node name="Preview" type="TextureRect" parent="CanvasLayer" unique_id=1172638636]
 unique_name_in_owner = true
+visible = false
 texture_filter = 1
 offset_right = 480.0
 offset_bottom = 270.0
@@ -30,85 +44,26 @@ position_smoothing_enabled = true
 position_smoothing_speed = 16.0
 script = ExtResource("2_0xm2m")
 
-[node name="NodeRD" type="Node2D" parent="." unique_id=1363082547]
-modulate = Color(0.6653807, 0.2811457, 0.6528908, 1)
+[node name="NodeRD" type="Node2D" parent="." unique_id=1696012498]
+modulate = Color(0.14479, 0.7118349, 0.5872804, 1)
 texture_filter = 1
-position = Vector2(242.99988, 67.99997)
+position = Vector2(185, -97.999985)
 scale = Vector2(10, 10)
-script = ExtResource("4_1bvp3")
-texture = ExtResource("5_lquwl")
-metadata/_custom_type_script = "uid://7oq831yxbxf"
-
-[node name="NodeRD2" type="Node2D" parent="." unique_id=1315524176]
-modulate = Color(0.67562914, 0.93736464, 0.17291962, 1)
-texture_filter = 1
-position = Vector2(47.000004, -30.999998)
-scale = Vector2(10, 10)
-script = ExtResource("4_1bvp3")
+script = ExtResource("4_lquwl")
+texture = SubResource("AtlasTexture_272bh")
+mesh_source = ExtResource("6_7mycd")
 is_flat = true
-texture = ExtResource("5_lquwl")
-metadata/_custom_type_script = "uid://7oq831yxbxf"
+size = Vector2(7, 9)
+metadata/_custom_type_script = "uid://bq2nwsk5la8m6"
 
-[node name="NodeRD3" type="Node2D" parent="." unique_id=1081279428]
-modulate = Color(0.08094962, 0.14175142, 0.71352124, 1)
+[node name="NodeRD8" type="Node2D" parent="." unique_id=101259586]
+modulate = Color(0.06402204, 0.21318403, 0.8486506, 1)
 texture_filter = 1
-position = Vector2(272, 93.999985)
+position = Vector2(93, -85)
 scale = Vector2(10, 10)
-script = ExtResource("4_1bvp3")
-texture = ExtResource("5_lquwl")
-metadata/_custom_type_script = "uid://7oq831yxbxf"
-
-[node name="NodeRD4" type="Node2D" parent="." unique_id=250894835]
-modulate = Color(0.7147214, 0.48446113, 0.0383052, 1)
-texture_filter = 1
-position = Vector2(434, 72.00006)
-scale = Vector2(10, 10)
-script = ExtResource("4_1bvp3")
-texture = ExtResource("5_lquwl")
-metadata/_custom_type_script = "uid://7oq831yxbxf"
-
-[node name="NodeRD9" type="Node2D" parent="." unique_id=935211825]
-modulate = Color(0.07074557, 0.80371577, 0.117637575, 1)
-texture_filter = 1
-position = Vector2(447, 111)
-scale = Vector2(10, 10)
-script = ExtResource("4_1bvp3")
-texture = ExtResource("5_lquwl")
-metadata/_custom_type_script = "uid://7oq831yxbxf"
-
-[node name="NodeRD5" type="Node2D" parent="." unique_id=1161269800]
-modulate = Color(0.13625379, 0.63523376, 0.034799244, 1)
-texture_filter = 1
-position = Vector2(224.00003, 108)
-scale = Vector2(10, 10)
-script = ExtResource("4_1bvp3")
-texture = ExtResource("5_lquwl")
-metadata/_custom_type_script = "uid://7oq831yxbxf"
-
-[node name="NodeRD6" type="Node2D" parent="." unique_id=788481401]
-modulate = Color(0.27395397, 0.60651404, 0.43358642, 1)
-texture_filter = 1
-position = Vector2(143.99994, 135.00003)
-scale = Vector2(10, 10)
-script = ExtResource("4_1bvp3")
-texture = ExtResource("5_lquwl")
-metadata/_custom_type_script = "uid://7oq831yxbxf"
-
-[node name="NodeRD7" type="Node2D" parent="." unique_id=1757913364]
-modulate = Color(0.9719666, 0.25125024, 0.11833983, 1)
-texture_filter = 1
-position = Vector2(243, 207.00003)
-scale = Vector2(10, 10)
-script = ExtResource("4_1bvp3")
-texture = ExtResource("5_lquwl")
-metadata/_custom_type_script = "uid://7oq831yxbxf"
-
-[node name="NodeRD8" type="Node2D" parent="." unique_id=437863341]
-modulate = Color(0.682402, 0.107491165, 0.74308956, 1)
-texture_filter = 1
-position = Vector2(135.66667, -57.999954)
-scale = Vector2(10, 10)
-script = ExtResource("4_1bvp3")
-texture = ExtResource("5_lquwl")
-movable = true
-metadata/_custom_type_script = "uid://7oq831yxbxf"
+script = ExtResource("4_lquwl")
+texture = SubResource("AtlasTexture_7mycd")
+mesh_source = ExtResource("6_7mycd")
+size = Vector2(1, 1)
+offset = Vector2(-4, -5)
+metadata/_custom_type_script = "uid://bq2nwsk5la8m6"

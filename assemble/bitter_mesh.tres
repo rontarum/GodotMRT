@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_xck7i")
-positions = PackedVector2Array(0, 0, 16, 0, 16, 16, 0, 16)
+positions = PackedVector2Array(0, 0, 7, 0, 7, 9, 0, 9)
 uvs = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
 indices = PackedInt32Array(0, 1, 2, 0, 2, 3)
 metadata/_custom_type_script = "uid://emjyb4liqgar"
