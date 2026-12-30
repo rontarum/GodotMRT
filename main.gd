@@ -14,9 +14,11 @@ var test_res: bool = false
 @onready var preview: TextureRect = %Preview
 @onready var camera: Camera2D = %Camera2D
 
-func _ready() -> void:
+func _enter_tree() -> void:
 	renderer = Renderer.new(render_config)
-	
+	RenderPainter.texture_pool = renderer.texture_pool
+
+func _ready() -> void:
 	texture_rd = preview.texture
 	RenderingServer.call_on_render_thread(renderer.create.bind(resolution, texture_rd, RenderPainter.buffer))
 	

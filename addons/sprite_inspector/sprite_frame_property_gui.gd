@@ -25,6 +25,7 @@ func _ready() -> void:
 	pick_button.pressed.connect(_on_pressed)
 	selection_rect.frame_position_changed.connect(_on_selection_rect_frame_position_changed)
 	selection_preview.gui_input.connect(_on_selection_preview_gui_input)
+	popup.popup_hide.connect(_on_popup_hide)
 	
 	selection_preview.mouse_filter = Control.MOUSE_FILTER_STOP
 	selection_preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -65,13 +66,22 @@ func _on_pressed() -> void:
 	popup.popup(Rect2i(popup_position, popup_size))
 
 func _on_selection_preview_gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
-		_is_placing = event.pressed
-		if _is_placing:
-			selection_rect.place_at_preview_point(event.position)
+	if event is InputEventMouseButton:
+		match event.button_index:
+			MOUSE_BUTTON_LEFT:
+				_is_placing = event.pressed
+				if _is_placing:
+					selection_rect.place_at_preview_point(event.position)
+			MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_RIGHT:
+				popup.hide()
+			
 	elif event is InputEventMouseMotion and _is_placing:
 		selection_rect.place_at_preview_point(event.position)
 
 func _on_selection_rect_frame_position_changed(frame_position: Vector2) -> void:
 	set_frame_position(frame_position)
 	frame_position_changed.emit(frame_position)
+
+func _on_popup_hide() -> void:
+	_is_placing = false
+	popup.gui_release_focus()

@@ -5,11 +5,6 @@ class_name NodeRD extends Node2D
 	set(val):
 		is_flat = val
 		_update()
-
-@export var size: Vector2:
-	set(val):
-		size = val
-		_update()
 @export var offset: Vector2:
 	set(val):
 		offset = val
@@ -20,7 +15,7 @@ class_name NodeRD extends Node2D
 		elevation = val
 		_update()
 
-#HACK----------------------------
+#TEST----------------------------
 @export var movable: bool = false
 var speed := 100.0
 #-----------------
@@ -30,15 +25,18 @@ var global_anchor: Vector2
 
 var id: int = -1
 
+#TEST
 static func get_random_color() -> Color:
 	return Color.from_hsv(randf(), randf_range(0.5, 1.0), randf_range(0.6, 1.0))
 
 func _init() -> void:
 	set_notify_transform(true)
 
+#TEST
 func _ready() -> void:
 	modulate = get_random_color()
 
+#TEST
 func _physics_process(delta: float) -> void:
 	if not movable:
 		return
@@ -82,7 +80,7 @@ func _update_anchors() -> void:
 	global_anchor = global_position + global_scale * (local_anchor + offset)
 
 func _get_local_anchor() -> Vector2:
-	return Vector2(size.x * 0.5, size.y)
+	return Vector2.ZERO
 
-func _draw_preview(draw_pos: Vector2) -> void:
-	draw_rect(Rect2(draw_pos, size), Color.BISQUE, false)
+func _draw_preview(_draw_pos: Vector2) -> void:
+	pass

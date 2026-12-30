@@ -6,6 +6,8 @@
 [ext_resource type="Resource" uid="uid://35isfw7xbt56" path="res://assemble/bitter_mesh.tres" id="3_y031x"]
 [ext_resource type="Script" uid="uid://b0nv2qpn1nn57" path="res://blocks/render_target.gd" id="4_fhcbs"]
 [ext_resource type="Script" uid="uid://dd1rrsfffvmug" path="res://core/render_config.gd" id="6_16qbl"]
+[ext_resource type="Texture2D" uid="uid://cmb4qmsdjdp0s" path="res://biter.png" id="7_16qbl"]
+[ext_resource type="Texture2D" uid="uid://qx4j4h2kbr56" path="res://mineral_parts.png" id="8_tqt4h"]
 
 [sub_resource type="Resource" id="Resource_272bh"]
 resource_name = "PreviewTarget"
@@ -20,4 +22,5 @@ geometry_pass_setup = ExtResource("2_fhcbs")
 preview_pass_setup = ExtResource("3_paiff")
 preview_target = SubResource("Resource_272bh")
 mesh_source = ExtResource("3_y031x")
+textures = Array[Texture2D]([ExtResource("7_16qbl"), ExtResource("8_tqt4h")])
 metadata/_custom_type_script = "uid://dd1rrsfffvmug"

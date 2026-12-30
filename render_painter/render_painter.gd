@@ -1,17 +1,26 @@
 extends Node
 
 const MAX_SPRITES: int = 100
-const STRIDE: int = 64
 
 var buffer := PackedByteArray()
+var sprites: Array[SpriteData] = []
 
 var capacity: int = MAX_SPRITES
 var free_slots: Array[int] = []
 
+var texture_pool: TexturePool
+
+var _stride: int
+
 func _init() -> void:
-	buffer.resize(capacity * STRIDE)
-	free_slots.resize(capacity)
+	sprites.resize(capacity)
+	for slot_index: int in capacity:
+		sprites[slot_index] = SpriteData.new()
+		
+	_stride = sprites[0].get_stride()
+	buffer.resize(capacity * _stride)
 	
+	free_slots.resize(capacity)
 	# В обратном порядке, чтобы pop_back() выдавал слоты 0, 1, 2...
 	for slot_index: int in capacity:
 		free_slots[slot_index] = capacity - 1 - slot_index
@@ -30,39 +39,31 @@ func update_node(node: NodeRD) -> void:
 	sync(node.id, node)
 
 func sync(slot: int, node: NodeRD) -> void:
-	var i: int = slot * STRIDE
+	var data: SpriteData = sprites[slot]
 	
-	var color := node.modulate
-	buffer.encode_float(i + 0, color.r)
-	buffer.encode_float(i + 4, color.g)
-	buffer.encode_float(i + 8, color.b)
-	buffer.encode_float(i + 12, color.a)
+	data.color = node.modulate
 	
 	var t := node.global_transform
-	buffer.encode_float(i + 16, t.x.x)
-	buffer.encode_float(i + 20, t.x.y)
-	buffer.encode_float(i + 24, t.y.x)
-	buffer.encode_float(i + 28, t.y.y)
-	buffer.encode_float(i + 32, t.origin.x)
-	buffer.encode_float(i + 36, t.origin.y)
+	data.axis_x = t.x
+	data.axis_y = t.y
+	data.origin = t.origin
 	
-	buffer.encode_float(i + 40, 1.0 if node.is_flat else 0.0)
-	buffer.encode_float(i + 44, node.elevation)
+	data.is_flat = 1.0 if node.is_flat else 0.0
+	data.elevation = node.elevation
 	
-	buffer.encode_float(i + 48, node.global_anchor.x)
-	buffer.encode_float(i + 52, node.global_anchor.y)
+	data.anchor = node.global_anchor
+	data.offset = node.offset
 	
-	buffer.encode_float(i + 56, node.offset.x)
-	buffer.encode_float(i + 60, node.offset.y)
+	data.write_to(buffer, slot * _stride)
 
 func remove_node(node: NodeRD) -> void:
 	if node.id < 0:
 		return
 	
 	var slot: int = node.id
-	var offset: int = slot * STRIDE
+	var offset: int = slot * _stride
 	
-	for i: int in range(offset, offset + STRIDE, 4):
-		buffer.encode_float(i, 0.0)
+	for i: int in range(offset, offset + _stride):
+		buffer[i] = 0
 		
 	free_slots.append(slot)

@@ -2,6 +2,8 @@
 
 Godot 4.8 mono. 2D-рендерер на `RenderingDevice` с MRT: несколько буферов геометрии (Color, Normal, Emission, ObjectID, Height, Depth) и отладочное превью через `Texture2DRD`. Цель — свои вершины и кости (не `Skeleton2D`), свет, тени, прозрачность, интерактивная вода, трава (Velocity buffers), свой «художник» вместо `RenderingServer`.
 
+Обязательно используй godot-mcp, а не гоняй "руками" движок.
+
 ## Раскладка и правила
 
 | Полка | Что это | Признак |

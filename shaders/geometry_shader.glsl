@@ -10,8 +10,15 @@ struct SpriteData {
     
     float is_flat;
     float elevation;
+    
     vec2 anchor;
     vec2 offset;
+
+    vec4 sprite_uv;
+    vec2 frame_size_uv;
+    vec2 current_frame;
+    vec2 next_frame;
+    float progress;
 };
 
 layout(push_constant, std430) uniform DrawParameters {
@@ -31,8 +38,20 @@ layout(location = 2) out vec4 vertex_emission;
 layout(location = 3) out vec2 vertex_height;
 layout(location = 4) flat out uint vertex_object_id;
 
+layout(location = 5) flat out vec4 vertex_sprite_uv;
+layout(location = 6) flat out vec2 vertex_frame_size_uv;
+layout(location = 7) flat out vec2 vertex_current_frame;
+layout(location = 8) flat out vec2 vertex_next_frame;
+layout(location = 9) flat out float vertex_progress;
+
 void main() {
     SpriteData sprite = sprites[gl_InstanceIndex];
+
+    vertex_sprite_uv = sprite.sprite_uv;
+    vertex_frame_size_uv = sprite.frame_size_uv;
+    vertex_current_frame = sprite.current_frame;
+    vertex_next_frame = sprite.next_frame;
+    vertex_progress = sprite.progress;
 
     vec2 camera_position = camera_and_resolution.xy;
     vec2 resolution = camera_and_resolution.zw;
@@ -80,6 +99,12 @@ layout(location = 2) in vec4 vertex_emission;
 layout(location = 3) in vec2 vertex_height;
 layout(location = 4) flat in uint vertex_object_id;
 
+layout(location = 5) flat in vec4 vertex_sprite_uv;
+layout(location = 6) flat in vec2 vertex_frame_size_uv;
+layout(location = 7) flat in vec2 vertex_current_frame;
+layout(location = 8) flat in vec2 vertex_next_frame;
+layout(location = 9) flat in float vertex_progress;
+
 layout(location = 0) out vec4 out_color;
 layout(location = 1) out vec4 out_normal;
 layout(location = 2) out vec4 out_emission;
@@ -87,7 +112,18 @@ layout(location = 3) out uint out_object_id;
 layout(location = 4) out vec2 out_height;
 
 void main() {
-    vec4 albedo = texture(albedo_map, vertex_uv);
+    vec2 current_frame_uv =
+        vertex_sprite_uv.xy
+        + vertex_current_frame * vertex_sprite_uv.zw
+        + vertex_uv * vertex_frame_size_uv;
+    vec2 next_frame_uv =
+        vertex_sprite_uv.xy
+        + vertex_next_frame * vertex_sprite_uv.zw
+        + vertex_uv * vertex_frame_size_uv;
+
+    vec4 current_albedo = texture(albedo_map, current_frame_uv);
+    vec4 next_albedo = texture(albedo_map, next_frame_uv);
+    vec4 albedo = mix(current_albedo, next_albedo, vertex_progress);
     if (albedo.a < 0.5) {
         discard;
     }
