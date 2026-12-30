@@ -2,27 +2,32 @@
 #version 450
 
 struct SpriteData {
+    
     vec4 color;
+    vec4 sprite_uv;
+
+    vec2 anchor;
+    vec2 offset;
 
     vec2 axis_x;
     vec2 axis_y;
     vec2 origin;
     
-    float is_flat;
-    float elevation;
-    
-    vec2 anchor;
-    vec2 offset;
 
-    vec4 sprite_uv;
     vec2 frame_size_uv;
     vec2 current_frame;
     vec2 next_frame;
     float progress;
+
+    float is_flat;
+    float elevation;
+
 };
 
 layout(push_constant, std430) uniform DrawParameters {
     vec4 camera_and_resolution;
+    // Номер первого слота в буфере sprites[] для этого draw-вызова.
+    int first_sprite;
 };
 
 layout(set = 0, binding = 0, std430) readonly buffer Sprites {
@@ -45,7 +50,8 @@ layout(location = 8) flat out vec2 vertex_next_frame;
 layout(location = 9) flat out float vertex_progress;
 
 void main() {
-    SpriteData sprite = sprites[gl_InstanceIndex];
+    int sprite_index = gl_InstanceIndex + first_sprite;
+    SpriteData sprite = sprites[sprite_index];
 
     vertex_sprite_uv = sprite.sprite_uv;
     vertex_frame_size_uv = sprite.frame_size_uv;
@@ -80,7 +86,7 @@ void main() {
     
     vertex_color = sprite.color;
     vertex_emission = vec4(1.0);
-    vertex_object_id = uint(gl_InstanceIndex);
+    vertex_object_id = uint(sprite_index);
 
     vertex_uv = uv;
     vertex_height = vec2(height_value, sprite.elevation);

@@ -66,6 +66,23 @@ func _draw() -> void:
 	var draw_pos := offset - Vector2(0.0, elevation)
 	_draw_preview(draw_pos)
 
+func fill_data(data: SpriteData, _texture_pool: TexturePool) -> void:
+	data.color = modulate
+	
+	data.anchor = global_anchor
+	data.offset = offset
+	
+	var t := global_transform
+	data.axis_x = t.x
+	data.axis_y = t.y
+	data.origin = t.origin
+	
+	data.is_flat = is_flat
+	data.elevation = elevation
+
+func get_mesh_source() -> MeshSource:
+	return null
+
 func _update() -> void:
 	if Engine.is_editor_hint():
 		queue_redraw()

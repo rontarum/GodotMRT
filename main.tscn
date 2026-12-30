@@ -7,7 +7,8 @@
 [ext_resource type="Texture2D" uid="uid://qx4j4h2kbr56" path="res://mineral_parts.png" id="5_5vw27"]
 [ext_resource type="Texture2D" uid="uid://cmb4qmsdjdp0s" path="res://biter.png" id="5_lquwl"]
 [ext_resource type="Resource" uid="uid://35isfw7xbt56" path="res://assemble/bitter_mesh.tres" id="6_7mycd"]
-[ext_resource type="Script" uid="uid://f44235v04pus" path="res://test/sprite_sheet.gd" id="6_272bh"]
+[ext_resource type="Script" uid="uid://f44235v04pus" path="res://render_painter/sprite_sheet.gd" id="6_272bh"]
+[ext_resource type="Resource" uid="uid://ccjas1g47e53m" path="res://assemble/mineral_mesh.tres" id="7_kek77"]
 
 [sub_resource type="Texture2DRD" id="Texture2DRD_ig7tw"]
 
@@ -51,23 +52,23 @@ position_smoothing_speed = 16.0
 script = ExtResource("2_0xm2m")
 
 [node name="NodeRD" type="Node2D" parent="." unique_id=1696012498]
-modulate = Color(0.47074875, 0.88403004, 0.27585092, 1)
+modulate = Color(0.85999167, 0.147493, 0.62638617, 1)
 texture_filter = 1
 position = Vector2(185, -97.999985)
 scale = Vector2(10, 10)
 script = ExtResource("4_lquwl")
 texture = SubResource("AtlasTexture_kek77")
-mesh_source = ExtResource("6_7mycd")
-is_flat = true
+mesh_source = ExtResource("7_kek77")
 metadata/_custom_type_script = "uid://bq2nwsk5la8m6"
 
 [node name="NodeRD8" type="Node2D" parent="." unique_id=101259586]
-modulate = Color(0.7608957, 0.22925405, 0.93426996, 1)
+modulate = Color(0.6094052, 0.7559147, 0.34718534, 1)
 texture_filter = 1
-position = Vector2(93, -85)
+position = Vector2(-15.333312, 181.66675)
 scale = Vector2(10, 10)
 script = ExtResource("4_lquwl")
 texture = SubResource("AtlasTexture_7mijf")
 mesh_source = ExtResource("6_7mycd")
 offset = Vector2(-4, -5)
+movable = true
 metadata/_custom_type_script = "uid://bq2nwsk5la8m6"

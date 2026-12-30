@@ -30,7 +30,7 @@ func resize(size: Vector2i) -> void:
 func _create_targets(size: Vector2i, output: Texture2DRD, sprite_data: PackedByteArray) -> void:
 	gbuffer.create(_rd, config.gbuffer_setup, size)
 	
-	geometry_pass.configure(sprite_data.size() / SpriteData.new().get_stride(), config.mesh_source, texture_pool)
+	geometry_pass.configure(sprite_data.size() / SpriteData.new().get_stride(), config.mesh_sources, texture_pool)
 	geometry_pass.create(_rd, config.geometry_pass_setup, gbuffer)
 	preview_pass.configure(size, config.preview_target)
 	preview_pass.create(_rd, config.preview_pass_setup, gbuffer)
@@ -45,8 +45,8 @@ func _free_targets() -> void:
 	geometry_pass.free_rid()
 	gbuffer.free_rid()
 
-func update(sprite_data: PackedByteArray, camera_top_left: Vector2i) -> void:
-	geometry_pass.update(sprite_data, camera_top_left)
+func update(sprite_data: PackedByteArray, slot_meshes: PackedInt32Array, camera_top_left: Vector2i) -> void:
+	geometry_pass.update(sprite_data, slot_meshes, camera_top_left)
 
 func render() -> void:
 	geometry_pass.draw()

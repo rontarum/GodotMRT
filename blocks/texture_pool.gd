@@ -41,15 +41,15 @@ func create(rd: RenderingDevice) -> void:
 	_atlas_data = PackedByteArray()
 
 
-func get_sprite_uv(atlas: Texture2D, sprite_region: Rect2) -> Rect2:
+func get_sprite_uv(atlas: Texture2D, atlas_region: Rect2) -> Rect2:
 	if not sprite_region_list.has(atlas):
 		push_error("No atlas %s in sprite_region_list" % atlas)
 		
 	var sheet_rect: Rect2 = sprite_region_list.get(atlas)
 	var atlas_size := atlas.get_size()
 	
-	var norm_position := sprite_region.position / atlas_size
-	var norm_size := sprite_region.size / atlas_size
+	var norm_position := atlas_region.position / atlas_size
+	var norm_size := atlas_region.size / atlas_size
 	
 	var uv := Rect2()
 	uv.position = (sheet_rect.position + norm_position * sheet_rect.size) / pool_size

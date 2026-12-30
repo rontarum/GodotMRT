@@ -22,7 +22,13 @@ func _validate_property(property: Dictionary) -> void:
 	if property.name in _HIDDEN_PROPERTIES:
 		property.usage = PROPERTY_USAGE_READ_ONLY
 
-func get_rect() -> Rect2:
+func get_atlas_units() -> Vector2:
+	return region.size / atlas.get_size()
+
+func get_atlas_rect() -> Rect2:
+	return Rect2(Vector2.ZERO, atlas.get_size())
+
+func get_preview_rect() -> Rect2:
 	var edge: bool = progress > 0.5
 	var pos: Vector2 = lerp(current_frame, next_frame, edge)
 	return Rect2(pos, region.size)

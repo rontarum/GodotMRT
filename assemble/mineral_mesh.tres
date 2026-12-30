@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="MeshSource" format=3 uid="uid://ccjas1g47e53m"]
+
+[ext_resource type="Script" uid="uid://emjyb4liqgar" path="res://blocks/mesh_source.gd" id="1_xck7i"]
+
+[resource]
+script = ExtResource("1_xck7i")
+positions = PackedVector2Array(0, 0, 6, 0, 6, 5, 0, 5)
+uvs = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
+indices = PackedInt32Array(0, 1, 2, 0, 2, 3)
+metadata/_custom_type_script = "uid://emjyb4liqgar"

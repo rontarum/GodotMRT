@@ -4,11 +4,13 @@ const MAX_SPRITES: int = 100
 
 var buffer := PackedByteArray()
 var sprites: Array[SpriteData] = []
+var slot_meshes: PackedInt32Array
 
 var capacity: int = MAX_SPRITES
 var free_slots: Array[int] = []
 
 var texture_pool: TexturePool
+var mesh_sources: Array[MeshSource] = []
 
 var _stride: int
 
@@ -19,6 +21,8 @@ func _init() -> void:
 		
 	_stride = sprites[0].get_stride()
 	buffer.resize(capacity * _stride)
+	slot_meshes.resize(capacity)
+	slot_meshes.fill(-1)
 	
 	free_slots.resize(capacity)
 	# В обратном порядке, чтобы pop_back() выдавал слоты 0, 1, 2...
@@ -40,20 +44,13 @@ func update_node(node: NodeRD) -> void:
 
 func sync(slot: int, node: NodeRD) -> void:
 	var data: SpriteData = sprites[slot]
+	var source: MeshSource = node.get_mesh_source()
+	var mesh_index: int = mesh_sources.find(source) if source else -1
+	if source and mesh_index < 0:
+		push_error("MeshSource %s не найден в RenderConfig.mesh_sources" % source.resource_path)
+	slot_meshes[slot] = mesh_index
 	
-	data.color = node.modulate
-	
-	var t := node.global_transform
-	data.axis_x = t.x
-	data.axis_y = t.y
-	data.origin = t.origin
-	
-	data.is_flat = 1.0 if node.is_flat else 0.0
-	data.elevation = node.elevation
-	
-	data.anchor = node.global_anchor
-	data.offset = node.offset
-	
+	node.fill_data(data, texture_pool)
 	data.write_to(buffer, slot * _stride)
 
 func remove_node(node: NodeRD) -> void:
@@ -65,5 +62,6 @@ func remove_node(node: NodeRD) -> void:
 	
 	for i: int in range(offset, offset + _stride):
 		buffer[i] = 0
+	slot_meshes[slot] = -1
 		
 	free_slots.append(slot)

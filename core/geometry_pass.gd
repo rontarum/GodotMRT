@@ -1,25 +1,27 @@
 class_name GeometryPass extends RenderPass
 
-var gpu_mesh := GPUMesh.new()
+var gpu_meshes: Array[GPUMesh] = []
 var sprite_buffer := GPUBuffer.new()
 
-var mesh_source: MeshSource
+var mesh_sources: Array[MeshSource] = []
 
 var sprite_data: PackedByteArray
+var slot_meshes: PackedInt32Array
 var camera_position: Vector2i
 var instance_capacity: int
 var instance_stride: int
 
 var _texture_pool: TexturePool
 
-func configure(capacity: int, source: MeshSource, texture_pool: TexturePool) -> void:
+func configure(capacity: int, sources: Array[MeshSource], texture_pool: TexturePool) -> void:
 	instance_capacity = capacity
-	mesh_source = source
+	mesh_sources = sources
 	_texture_pool = texture_pool
 	instance_stride = SpriteData.new().get_stride()
 
-func update(_sprite_data: PackedByteArray, _camera_position: Vector2i) -> void:
+func update(_sprite_data: PackedByteArray, _slot_meshes: PackedInt32Array, _camera_position: Vector2i) -> void:
 	sprite_data = _sprite_data
+	slot_meshes = _slot_meshes
 	camera_position = _camera_position
 
 func _create() -> void:
@@ -28,15 +30,20 @@ func _create() -> void:
 	empty_data.resize(instance_capacity * instance_stride)
 	sprite_buffer.create(_rd, GPUBuffer.Type.STORAGE, empty_data)
 	
-	
 	create_shader()
 	create_sampler()
 	
-	gpu_mesh.create(_rd, mesh_source)
+	for source: MeshSource in mesh_sources:
+		var gpu_mesh := GPUMesh.new()
+		gpu_mesh.create(_rd, source)
+		gpu_meshes.append(gpu_mesh)
 	
 	_build_uniforms()
 	
-	create_pipeline(gbuffer.get_framebuffer_format(), gpu_mesh.vertex_format, gbuffer.get_attachments())
+	var vertex_format: int = RenderingDevice.INVALID_FORMAT_ID
+	if not gpu_meshes.is_empty():
+		vertex_format = gpu_meshes[0].vertex_format
+	create_pipeline(gbuffer.get_framebuffer_format(), vertex_format, gbuffer.get_attachments())
 
 func _build_uniforms() -> void:
 	var sprites_uf: RDUniform = GPUUniforms.buffer_to_uniform(
@@ -51,7 +58,9 @@ func _build_uniforms() -> void:
 
 func _late_free_rid() -> void:
 	sprite_buffer.free_rid()
-	gpu_mesh.free_rid()
+	for gpu_mesh: GPUMesh in gpu_meshes:
+		gpu_mesh.free_rid()
+	gpu_meshes.clear()
 
 func _pre_draw() -> void:
 	var capacity_bytes: int = instance_capacity * instance_stride
@@ -65,9 +74,31 @@ func _pre_draw() -> void:
 
 func _draw(draw_list: int) -> void:
 	var sprite_count: int = mini(sprite_data.size(), instance_capacity * instance_stride) / instance_stride
+	sprite_count = mini(sprite_count, slot_meshes.size())
 	if sprite_count == 0:
 		return
 		
+	var run_mesh: int = -1
+	var run_start: int = 0
+	
+	for slot: int in sprite_count:
+		var mesh_index: int = slot_meshes[slot]
+		if mesh_index >= gpu_meshes.size():
+			mesh_index = -1
+			
+		if mesh_index == run_mesh:
+			continue
+			
+		if run_mesh >= 0:
+			_draw_run(draw_list, run_mesh, run_start, slot - run_start)
+		run_mesh = mesh_index
+		run_start = slot
+		
+	if run_mesh >= 0:
+		_draw_run(draw_list, run_mesh, run_start, sprite_count - run_start)
+
+func _draw_run(draw_list: int, mesh_index: int, first_slot: int, count: int) -> void:
+	var gpu_mesh: GPUMesh = gpu_meshes[mesh_index]
 	_rd.draw_list_bind_vertex_array(draw_list, gpu_mesh.vertex_array)
 	_rd.draw_list_bind_index_array(draw_list, gpu_mesh.index_array)
 	
@@ -77,9 +108,10 @@ func _draw(draw_list: int) -> void:
 	var data := PackedFloat32Array([
 		pos.x, pos.y, res.x, res.y,
 	]).to_byte_array()
+	data.append_array(PackedInt32Array([first_slot]).to_byte_array())
 	
 	_rd.draw_list_set_push_constant(draw_list, data, data.size())
-	_rd.draw_list_draw(draw_list, true, sprite_count, 0)
+	_rd.draw_list_draw(draw_list, true, count, 0)
 
 func _draw_get_clear_colors() -> PackedColorArray:
 	return gbuffer.get_clear_colors()

@@ -17,6 +17,7 @@ var test_res: bool = false
 func _enter_tree() -> void:
 	renderer = Renderer.new(render_config)
 	RenderPainter.texture_pool = renderer.texture_pool
+	RenderPainter.mesh_sources = renderer.config.mesh_sources
 
 func _ready() -> void:
 	texture_rd = preview.texture
@@ -28,7 +29,7 @@ func _process(_delta: float) -> void:
 	var camera_center: Vector2 = camera.get_screen_center_position()
 	var camera_top_left: Vector2i = (camera_center - Vector2(resolution) * 0.5).round()
 	
-	renderer.update(RenderPainter.buffer, camera_top_left)
+	renderer.update(RenderPainter.buffer, RenderPainter.slot_meshes, camera_top_left)
 	
 	RenderingServer.call_on_render_thread(renderer.render)
 
